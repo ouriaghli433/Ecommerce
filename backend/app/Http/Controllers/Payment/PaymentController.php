@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Payment;
 use App\Models\Inventory;
 use App\Services\InventoryService;
 use App\Models\IdempotencyKey;
+use App\Services\PaymentServices\IdempotencyGate;
 use Carbon\Carbon;
 use App\Services\IdempotencyService;
 use Illuminate\Support\Str;
@@ -34,7 +35,7 @@ class PaymentController extends Controller
 {
     public function createCheckoutSession(
         Request $request,
-        IdempotencyService $idempotencyService
+        IdempotencyGate $idempotencyGate
     ) {
         $validated = $request->validate([
             'order_id' => ['required', 'uuid'],
@@ -44,57 +45,15 @@ class PaymentController extends Controller
 
         $idempotencyKey = $request->header('Idempotency-Key');
 
-        if (
-            !is_string($idempotencyKey) ||
-            trim($idempotencyKey) === ''
-        ) {
-            throw ValidationException::withMessages([
-                'Idempotency-Key' => [
-                    'The Idempotency-Key header is required.',
-                ],
-            ]);
-        }
-
-        if (strlen($idempotencyKey) > 255) {
-            throw ValidationException::withMessages([
-                'Idempotency-Key' => [
-                    'The Idempotency-Key must not exceed 255 characters.',
-                ],
-            ]);
-        }
-
-        $idempotencyKey = trim($idempotencyKey);
-
-        $endpoint = 'POST:/payments/checkout';
-
-        $requestHash = $idempotencyService->makeRequestHash(
-            $endpoint,
-            $validated // order_id
-        );
-
-        // find or register this idempotency request.
-        $idempotencyRecord = $idempotencyService->findOrCreate(
-            $user->id,
+        $result = $idempotencyGate->check(
+            $user,
             $idempotencyKey,
-            $endpoint,
-            $requestHash
+            $validated
         );
-
-        
-        // Return the saved response for a completed request.
-        if ($idempotencyRecord->status === 'completed') {
-            return response()->json(
-                $idempotencyRecord->response_body,
-                $idempotencyRecord->response_status
-            );
+        if ($result instanceof JsonResponse) {
+            return $result;
         }
-
-        // Do not reuse a failed key
-        if ($idempotencyRecord->status === 'failed') {
-            return response()->json([
-                'message' => 'This idempotency request has failed. Use a new key.',
-            ], 409);
-        }
+        $idempotencyRecord = $result;
 
         Stripe::setApiKey(config('services.stripe.secret'));
 
