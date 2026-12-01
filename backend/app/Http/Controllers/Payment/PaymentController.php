@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Stripe\Stripe;
 use Illuminate\Support\Facades\DB;
 use Stripe\Webhook;
+use Illuminate\Http\JsonResponse;
 use App\Services\RefundService;
 use Stripe\Exception\SignatureVerificationException;
 use UnexpectedValueException;
@@ -47,7 +48,10 @@ class PaymentController extends Controller
             return $result;
         }
         
+        
+        
         $idempotencyRecord = $result;
+        
 
         Stripe::setApiKey(config('services.stripe.secret'));
 

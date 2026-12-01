@@ -19,8 +19,13 @@ class IdempotencyGate
         
     }
 
-    public function check(User $user, string $idempotencyKey, array $validated): JsonResponse|IdempotencyKey
+    public function check(User $user, ?string $idempotencyKey, array $validated): JsonResponse|IdempotencyKey
     {
+        if (empty($idempotencyKey)) {
+            throw ValidationException::withMessages([
+                'message' => 'The Idempotency-Key header is required.',
+            ]);
+        }
 
         if (
             !is_string($idempotencyKey) ||
