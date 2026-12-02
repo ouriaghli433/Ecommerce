@@ -17,7 +17,7 @@ return new class extends Migration
             $table->String('endpoint');
             $table->enum('status', ['processing', 'completed', 'failed'])
                 ->default('processing');
-            $table->String('request_hash');
+            $table->String('request_hash'); // endpoint + orderID
             $table->integer('response_status')->nullable();
             $table->jsonb('response_body')->nullable(); // 
             $table->timestamp('expires_at');
