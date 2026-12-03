@@ -29,3 +29,8 @@ if (!globalThis.ResizeObserver) {
     disconnect() {}
   };
 }
+
+Object.defineProperty(window, 'scrollTo', {
+  writable: true,
+  value: () => {},
+});

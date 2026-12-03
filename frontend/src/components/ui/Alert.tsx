@@ -12,39 +12,52 @@ export interface AlertProps {
   className?: string;
 }
 
-const variantStyles: Record<AlertVariant, { container: string; icon: typeof Info }> = {
+const variantStyles: Record<
+  AlertVariant,
+  { container: string; iconColor: string; icon: typeof Info }
+> = {
   info: {
-    container: 'border-sky-200 bg-sky-50 text-sky-900',
+    container: 'border-[#0071E3]/15 bg-[#F5F9FF] text-[#1D1D1F]',
+    iconColor: 'text-[#0071E3]',
     icon: Info,
   },
   success: {
-    container: 'border-emerald-200 bg-emerald-50 text-emerald-900',
+    container: 'border-[#1D8348]/15 bg-[#F2FBF5] text-[#1D1D1F]',
+    iconColor: 'text-[#1D8348]',
     icon: CheckCircle2,
   },
   warning: {
-    container: 'border-amber-200 bg-amber-50 text-amber-900',
+    container: 'border-[#FF9500]/20 bg-[#FFFBF2] text-[#1D1D1F]',
+    iconColor: 'text-[#B25000]',
     icon: AlertTriangle,
   },
   error: {
-    container: 'border-red-200 bg-red-50 text-red-900',
+    container: 'border-[#D70015]/15 bg-[#FFF5F5] text-[#1D1D1F]',
+    iconColor: 'text-[#D70015]',
     icon: AlertCircle,
   },
 };
 
 export function Alert({ variant = 'info', title, children, action, className }: AlertProps) {
-  const { container, icon: Icon } = variantStyles[variant];
+  const { container, iconColor, icon: Icon } = variantStyles[variant];
 
   return (
     <div
       role={variant === 'error' ? 'alert' : 'status'}
-      className={cn('flex items-start gap-3 rounded-xl border p-4 text-sm', container, className)}
+      className={cn(
+        'flex flex-col gap-3 rounded-[16px] border px-4 py-3.5 text-[13px] leading-relaxed sm:flex-row sm:items-center',
+        container,
+        className
+      )}
     >
-      <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-      <div className="min-w-0 flex-1 space-y-1">
-        {title && <p className="font-semibold">{title}</p>}
-        <div className="opacity-90">{children}</div>
+      <div className="flex min-w-0 flex-1 items-start gap-3">
+        <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', iconColor)} aria-hidden="true" />
+        <div className="min-w-0 flex-1 space-y-0.5">
+          {title && <p className="font-semibold text-[#1D1D1F]">{title}</p>}
+          <div className="text-[#424245]">{children}</div>
+        </div>
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {action && <div className="shrink-0 pl-7 sm:pl-0">{action}</div>}
     </div>
   );
 }

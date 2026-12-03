@@ -11,8 +11,9 @@ import {
   Tag,
   Truck,
 } from 'lucide-react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Button, Drawer } from '@/components/ui';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { VeranLogo } from '@/components/brand/VeranLogo';
+import { Button, buttonStyles, Drawer } from '@/components/ui';
 import { useLogout } from '@/features/auth/useAuth';
 import { useAuthStore } from '@/store/authStore';
 import { cn } from '@/utils/cn';
@@ -30,8 +31,18 @@ const adminLinks = [
 export function AdminLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const user = useAuthStore((s) => s.user);
   const logout = useLogout();
+
+  const currentSection =
+    adminLinks.find((item) =>
+      item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
+    )?.label ?? 'Admin Console';
+
+  const initials = user
+    ? `${user.first_name?.[0] ?? ''}${user.last_name?.[0] ?? ''}`.toUpperCase() || 'A'
+    : 'A';
 
   const handleLogout = async () => {
     await logout.mutateAsync();
@@ -50,15 +61,24 @@ export function AdminLayout() {
             onClick={onClick}
             className={({ isActive }) =>
               cn(
-                'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
+                'group flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-[14px] font-medium transition-all duration-150',
                 isActive
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'bg-white text-[#1D1D1F] shadow-[0_1px_3px_rgba(0,0,0,0.08)]'
+                  : 'text-[#6E6E73] hover:bg-black/[0.04] hover:text-[#1D1D1F]'
               )
             }
           >
-            <Icon className="h-4 w-4" />
-            <span>{item.label}</span>
+            {({ isActive }) => (
+              <>
+                <Icon
+                  className={cn(
+                    'h-[17px] w-[17px] transition-colors',
+                    isActive ? 'text-[#0071E3]' : 'text-[#86868B] group-hover:text-[#1D1D1F]'
+                  )}
+                />
+                <span>{item.label}</span>
+              </>
+            )}
           </NavLink>
         );
       })}
@@ -66,36 +86,35 @@ export function AdminLayout() {
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen bg-[#FBFBFD] text-[#1D1D1F]">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
-        <div className="flex h-16 items-center gap-2.5 border-b border-slate-200 px-5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-xs font-bold text-white">
-            A
-          </span>
-          <div>
-            <p className="text-sm font-bold text-slate-900">Admin Console</p>
-            <p className="text-[11px] text-slate-500">Store Management</p>
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-black/[0.06] bg-[#F5F5F7] lg:flex">
+        <div className="flex h-16 items-center gap-3 px-5">
+          <VeranLogo variant="monogram" size="md" className="text-[#1D1D1F]" />
+          <div className="space-y-0.5">
+            <VeranLogo variant="wordmark" size="sm" className="text-[#1D1D1F]" />
+            <p className="text-[11px] font-medium text-[#86868B]">Admin Console</p>
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4">{renderLinks()}</div>
+        <div className="flex-1 overflow-y-auto px-3 py-3">{renderLinks()}</div>
 
-        <div className="space-y-2 border-t border-slate-200 p-4">
-          <Link to="/" className="block">
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full justify-start"
-              leftIcon={<Store className="h-4 w-4" />}
-            >
-              View Storefront
-            </Button>
+        <div className="space-y-1.5 border-t border-black/[0.06] p-3">
+          <Link
+            to="/"
+            className={buttonStyles({
+              variant: 'outline',
+              size: 'sm',
+              className: 'w-full justify-start border-black/[0.08] bg-white',
+            })}
+          >
+            <Store className="h-4 w-4 text-[#6E6E73]" />
+            <span>View Storefront</span>
           </Link>
           <Button
             variant="ghost"
             size="sm"
-            className="w-full justify-start text-red-600 hover:bg-red-50 hover:text-red-700"
+            className="w-full justify-start text-[#D70015] hover:bg-[#FFF0F0] hover:text-[#D70015]"
             leftIcon={<LogOut className="h-4 w-4" />}
             onClick={handleLogout}
           >
@@ -106,32 +125,41 @@ export function AdminLayout() {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-black/[0.06] bg-white/85 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open admin menu"
-              className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 lg:hidden"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-[#1D1D1F] hover:bg-[#F5F5F7] lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <span className="text-sm font-semibold text-slate-700 lg:hidden">Admin Console</span>
+            <div className="flex items-center gap-2 text-[14px]">
+              <span className="hidden text-[#86868B] sm:inline">Console</span>
+              <span className="hidden text-[#D2D2D7] sm:inline">/</span>
+              <span className="font-semibold text-[#1D1D1F]">{currentSection}</span>
+            </div>
           </div>
 
           <div className="flex items-center gap-3">
             {user && (
-              <div className="text-right">
-                <p className="text-sm font-semibold text-slate-900">
-                  {user.first_name} {user.last_name}
-                </p>
-                <p className="text-xs text-slate-500">{user.email}</p>
+              <div className="flex items-center gap-2.5 rounded-full bg-[#F5F5F7] py-1 pr-3.5 pl-1.5">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1D1D1F] text-[11px] font-semibold text-white">
+                  {initials}
+                </span>
+                <div className="hidden text-left sm:block">
+                  <p className="text-[12px] font-semibold leading-tight text-[#1D1D1F]">
+                    {user.first_name} {user.last_name}
+                  </p>
+                  <p className="text-[11px] leading-tight text-[#6E6E73]">{user.email}</p>
+                </div>
               </div>
             )}
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>
       </div>
@@ -144,15 +172,19 @@ export function AdminLayout() {
       >
         <div className="space-y-6">
           {renderLinks(() => setMobileOpen(false))}
-          <div className="space-y-2 border-t border-slate-200 pt-4">
-            <Link to="/" onClick={() => setMobileOpen(false)} className="block">
-              <Button variant="outline" className="w-full" leftIcon={<Store className="h-4 w-4" />}>
-                View Storefront
-              </Button>
+          <div className="space-y-2 border-t border-black/[0.06] pt-4">
+            <Link
+              to="/"
+              onClick={() => setMobileOpen(false)}
+              className={buttonStyles({ variant: 'outline', pill: true, className: 'w-full' })}
+            >
+              <Store className="h-4 w-4" />
+              <span>View Storefront</span>
             </Link>
             <Button
               variant="ghost"
-              className="w-full text-red-600 hover:bg-red-50"
+              pill
+              className="w-full text-[#D70015] hover:bg-[#FFF0F0]"
               leftIcon={<LogOut className="h-4 w-4" />}
               onClick={handleLogout}
             >

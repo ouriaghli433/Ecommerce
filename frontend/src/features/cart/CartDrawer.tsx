@@ -30,35 +30,36 @@ export function CartDrawer() {
     <Drawer
       isOpen={isOpen}
       onClose={closeDrawer}
-      title={`Shopping Bag (${itemCount})`}
+      title={`Bag (${itemCount})`}
       footer={
         cartLines.length > 0 ? (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-600">Estimated Subtotal</span>
+          <div className="space-y-3.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[14px] text-[#6E6E73]">Subtotal</span>
               <MoneyDisplay
                 amountInCentimes={subtotal}
-                className="text-base font-bold text-slate-900"
+                className="text-[17px] font-semibold text-[#1D1D1F]"
               />
             </div>
-            <p className="text-xs text-slate-500">
-              Shipping and eligible coupon discounts are calculated at checkout.
+            <p className="text-[12px] text-[#86868B]">
+              Shipping rates and promo discounts are calculated at checkout.
             </p>
             {role === 'admin' ? (
               <Alert variant="warning">
                 Admin accounts cannot place customer orders. Switch to a customer account to check out.
               </Alert>
             ) : (
-              <div className="grid grid-cols-2 gap-2.5">
-                <Button variant="outline" onClick={() => goTo('/cart')}>
-                  View Cart
+              <div className="grid grid-cols-2 gap-2.5 pt-1">
+                <Button variant="outline" pill onClick={() => goTo('/cart')}>
+                  Review Bag
                 </Button>
                 <Button
                   variant="secondary"
+                  pill
                   onClick={() => goTo(token ? '/checkout' : '/login')}
                   rightIcon={<ArrowRight className="h-4 w-4" />}
                 >
-                  {token ? 'Checkout' : 'Sign in to Pay'}
+                  {token ? 'Checkout' : 'Sign in'}
                 </Button>
               </div>
             )}
@@ -68,22 +69,22 @@ export function CartDrawer() {
     >
       {isLoading ? (
         <div className="space-y-4">
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full" />
+          <Skeleton className="h-24 w-full rounded-[16px]" />
+          <Skeleton className="h-24 w-full rounded-[16px]" />
         </div>
       ) : cartLines.length === 0 ? (
         <EmptyState
-          icon={<ShoppingBag className="h-6 w-6" />}
-          title="Your bag is empty"
-          description="Explore our catalog and add items to get started."
+          icon={<ShoppingBag className="h-5 w-5" />}
+          title="Your bag is empty."
+          description="Explore the catalog and add products to get started."
           action={
-            <Button variant="primary" onClick={() => goTo('/products')}>
-              Browse Products
+            <Button variant="secondary" pill onClick={() => goTo('/products')}>
+              Browse Catalog
             </Button>
           }
         />
       ) : (
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-black/[0.06]">
           {cartLines.map((line) => (
             <CartLineItem
               key={line.id}

@@ -49,11 +49,13 @@ export function AdminCategoriesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        eyebrow="Catalog"
         title="Categories"
-        description="Create, update, and remove storefront product categories."
+        description="Organize your storefront collections and visibility."
         actions={
           <Button
-            variant="primary"
+            variant="secondary"
+            pill
             leftIcon={<Plus className="h-4 w-4" />}
             onClick={() => {
               setEditing(null);
@@ -75,7 +77,7 @@ export function AdminCategoriesPage() {
         />
       ) : categories.length === 0 ? (
         <EmptyState
-          icon={<FolderTree className="h-6 w-6" />}
+          icon={<FolderTree className="h-5 w-5" />}
           title="No categories yet"
           description="Create your first category to start organizing products."
         />
@@ -93,13 +95,15 @@ export function AdminCategoriesPage() {
           <TableBody>
             {categories.map((category) => (
               <TableRow key={category.id}>
-                <TableCell className="font-semibold text-slate-900">{category.name}</TableCell>
-                <TableCell className="font-mono text-xs text-slate-500">{category.slug}</TableCell>
-                <TableCell className="max-w-xs truncate text-xs text-slate-500">
-                  {category.description ?? '—'}
+                <TableCell className="font-semibold text-[#1D1D1F]">{category.name}</TableCell>
+                <TableCell className="font-mono text-[12px] text-[#6E6E73]">
+                  {category.slug}
+                </TableCell>
+                <TableCell className="max-w-xs truncate text-[13px] text-[#6E6E73]">
+                  {category.description ?? '-'}
                 </TableCell>
                 <TableCell>
-                  <Badge variant={category.is_active ? 'success' : 'neutral'}>
+                  <Badge variant={category.is_active ? 'success' : 'neutral'} dot>
                     {category.is_active ? 'Active' : 'Inactive'}
                   </Badge>
                 </TableCell>
@@ -108,17 +112,21 @@ export function AdminCategoriesPage() {
                     <Button
                       variant="ghost"
                       size="sm"
+                      pill
+                      aria-label={`Edit ${category.name}`}
                       onClick={() => {
                         setEditing(category);
                         setModalOpen(true);
                       }}
                     >
-                      <Pencil className="h-4 w-4" />
+                      <Pencil className="h-4 w-4 text-[#6E6E73]" />
                     </Button>
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="text-red-600 hover:bg-red-50"
+                      pill
+                      aria-label={`Delete ${category.name}`}
+                      className="text-[#D70015] hover:bg-[#FFF0F0] hover:text-[#D70015]"
                       onClick={() => setDeleting(category)}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -143,7 +151,7 @@ export function AdminCategoriesPage() {
         onConfirm={handleConfirmDelete}
         isLoading={deleteCategory.isPending}
         title="Delete Category"
-        description={`Delete "${deleting?.name ?? ''}"? Categories with existing products cannot be deleted due to foreign key constraints.`}
+        description={`Delete "${deleting?.name ?? ''}"? Categories with assigned products cannot be deleted.`}
         confirmLabel="Delete Category"
       />
     </div>

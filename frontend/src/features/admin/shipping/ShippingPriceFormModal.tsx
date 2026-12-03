@@ -84,7 +84,7 @@ export function ShippingPriceFormModal({
       isOpen={isOpen}
       onClose={onClose}
       title={editingItem ? 'Edit Shipping Price' : 'Add City Shipping Price'}
-      description="Checkout matches the customer address city exactly against active shipping prices."
+      description="Checkout matches the customer address city directly against active shipping prices."
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         {serverError && <Alert variant="error">{serverError}</Alert>}
@@ -105,20 +105,20 @@ export function ShippingPriceFormModal({
           {...register('cost_major')}
         />
 
-        <label className="flex items-center gap-2.5 text-sm text-slate-700">
+        <label className="flex items-center gap-2.5 pt-1 text-[14px] text-[#424245]">
           <input
             type="checkbox"
-            className="h-4 w-4 rounded border-slate-300"
+            className="h-4 w-4 rounded border-[#D2D2D7] accent-[#0071E3]"
             {...register('is_active')}
           />
           <span>Active for checkout</span>
         </label>
 
-        <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
-          <Button variant="outline" onClick={onClose} disabled={isPending}>
+        <div className="flex justify-end gap-2.5 border-t border-black/[0.06] pt-5">
+          <Button variant="outline" pill onClick={onClose} disabled={isPending}>
             Cancel
           </Button>
-          <Button type="submit" variant="primary" isLoading={isPending}>
+          <Button type="submit" variant="secondary" pill isLoading={isPending}>
             {editingItem ? 'Save Changes' : 'Save City Price'}
           </Button>
         </div>

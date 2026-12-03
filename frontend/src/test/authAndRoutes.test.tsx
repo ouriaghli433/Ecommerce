@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '@/app/router/AppRouter';
-import { authApi, categoryApi, couponApi, inventoryApi, orderApi } from '@/services/api';
+import { authApi, cartApi, categoryApi, couponApi, inventoryApi, orderApi } from '@/services/api';
 import { useAuthStore } from '@/store/authStore';
 import { useCartStore } from '@/store/cartStore';
 import { renderWithProviders, resetAppStores } from './testUtils';
@@ -169,5 +169,60 @@ describe('Authentication and Route Protection', () => {
     renderWithProviders(<AppRoutes />, { initialEntries: ['/admin'] });
 
     expect(await screen.findByRole('heading', { name: /admin overview/i })).toBeInTheDocument();
+  });
+
+  it('allows unverified authenticated users to resend email verification from profile', async () => {
+    useAuthStore.setState({
+      token: 'cust-token-unverified',
+      isHydrated: true,
+      user: {
+        id: 'cust-unv-1',
+        first_name: 'Amine',
+        last_name: 'Kabbaj',
+        email: 'amine@example.com',
+        role: 'customer',
+        email_verified_at: null,
+        created_at: '2026-01-01T00:00:00Z',
+        updated_at: '2026-01-01T00:00:00Z',
+      },
+    });
+    vi.spyOn(categoryApi, 'list').mockResolvedValue([]);
+    vi.spyOn(cartApi, 'get').mockResolvedValue({
+      guest_token: null,
+      cart: {
+        id: 'cart-unv-1',
+        user_id: 'cust-unv-1',
+        status: 'active',
+        guest_token: null,
+        created_at: '2026-01-01T00:00:00Z',
+        updated_at: '2026-01-01T00:00:00Z',
+        cart_lines: [],
+      },
+    });
+    vi.spyOn(authApi, 'me').mockResolvedValue({
+      user: {
+        id: 'cust-unv-1',
+        first_name: 'Amine',
+        last_name: 'Kabbaj',
+        email: 'amine@example.com',
+        role: 'customer',
+        email_verified_at: null,
+        created_at: '2026-01-01T00:00:00Z',
+        updated_at: '2026-01-01T00:00:00Z',
+      },
+    });
+    const resendSpy = vi.spyOn(authApi, 'resendVerification').mockResolvedValue({
+      message: 'Verification email sent.',
+    });
+
+    const user = userEvent.setup();
+    renderWithProviders(<AppRoutes />, { initialEntries: ['/account'] });
+
+    const resendBtn = await screen.findByRole('button', { name: /resend link/i });
+    await user.click(resendBtn);
+
+    await waitFor(() => {
+      expect(resendSpy).toHaveBeenCalledTimes(1);
+    });
   });
 });

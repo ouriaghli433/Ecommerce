@@ -25,28 +25,31 @@ export function Pagination({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
-      <p className="text-sm text-slate-500">
-        Page <span className="font-medium text-slate-900">{currentPage}</span> of{' '}
-        <span className="font-medium text-slate-900">{lastPage}</span>
+      <p className="text-[13px] text-[#6E6E73]">
+        Page <span className="font-medium text-[#1D1D1F] tabular-nums">{currentPage}</span> of{' '}
+        <span className="font-medium text-[#1D1D1F] tabular-nums">{lastPage}</span>
         {typeof total === 'number' && (
-          <span className="ml-1 text-slate-400">({total} total)</span>
+          <span className="ml-1.5 text-[#86868B] tabular-nums">({total} total)</span>
         )}
       </p>
       <div className="flex items-center gap-1.5">
         <Button
           variant="outline"
           size="sm"
+          pill
           disabled={currentPage <= 1}
           onClick={() => onPageChange(currentPage - 1)}
-          leftIcon={<ChevronLeft className="h-4 w-4" />}
+          leftIcon={<ChevronLeft className="h-3.5 w-3.5" />}
         >
           Prev
         </Button>
         {pages.map((page) => (
           <Button
             key={page}
-            variant={page === currentPage ? 'primary' : 'outline'}
+            variant={page === currentPage ? 'primary' : 'ghost'}
             size="sm"
+            pill
+            className="min-w-8 px-2.5 tabular-nums"
             onClick={() => onPageChange(page)}
             aria-current={page === currentPage ? 'page' : undefined}
           >
@@ -56,9 +59,10 @@ export function Pagination({
         <Button
           variant="outline"
           size="sm"
+          pill
           disabled={currentPage >= lastPage}
           onClick={() => onPageChange(currentPage + 1)}
-          rightIcon={<ChevronRight className="h-4 w-4" />}
+          rightIcon={<ChevronRight className="h-3.5 w-3.5" />}
         >
           Next
         </Button>

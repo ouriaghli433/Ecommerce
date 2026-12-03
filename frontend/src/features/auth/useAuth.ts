@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/app/providers/ToastProvider';
 import { authApi } from '@/services/api';
 import { queryKeys } from '@/services/api/queryKeys';
+import { parseApiError } from '@/services/http/errorParser';
 import { useAuthStore } from '@/store/authStore';
 import { useCartStore } from '@/store/cartStore';
 import type { LoginPayload, RegisterPayload } from '@/types';
@@ -65,6 +66,20 @@ export function useLogout() {
       clearSession();
       queryClient.clear();
       toast.info('Signed out', 'Your session has been closed.');
+    },
+  });
+}
+
+export function useResendVerification() {
+  const toast = useToast();
+
+  return useMutation({
+    mutationFn: () => authApi.resendVerification(),
+    onSuccess: (res) => {
+      toast.success('Verification sent', res.message ?? 'Check your inbox for the verification link.');
+    },
+    onError: (err) => {
+      toast.error('Could not resend email', parseApiError(err).message);
     },
   });
 }

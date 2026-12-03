@@ -2,9 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  Check,
   CheckCircle2,
   CreditCard,
   Lock,
+  MailCheck,
   MapPin,
   Plus,
   ShoppingBag,
@@ -19,6 +21,7 @@ import {
   Alert,
   Badge,
   Button,
+  buttonStyles,
   Card,
   CardContent,
   CardHeader,
@@ -29,6 +32,7 @@ import {
 } from '@/components/ui';
 import { AddressFormModal } from '@/features/addresses/AddressFormModal';
 import { useAddresses } from '@/features/addresses/useAddresses';
+import { useResendVerification } from '@/features/auth/useAuth';
 import { useCart } from '@/features/cart/useCart';
 import {
   saveLastCheckoutOrderId,
@@ -51,6 +55,7 @@ export function CheckoutPage() {
   const { cartLines, isLoading: cartLoading } = useCart(true);
   const { data: catalogProducts } = useProducts();
   const addressesQuery = useAddresses(true);
+  const resendVerification = useResendVerification();
   const { startStripeSession, isRedirecting, errorMessage: stripeError } = useStripeCheckout();
 
   const [step, setStep] = useState<Step>(1);
@@ -60,6 +65,7 @@ export function CheckoutPage() {
   const [couponError, setCouponError] = useState<string | null>(null);
   const [addressError, setAddressError] = useState<string | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
+  const [needsVerification, setNeedsVerification] = useState(false);
   const [previewData, setPreviewData] = useState<CheckoutPreviewResponse | null>(null);
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
 
@@ -76,6 +82,7 @@ export function CheckoutPage() {
       setAddressError(null);
       setCouponError(null);
       setPreviewError(null);
+      setNeedsVerification(false);
 
       try {
         const res = await checkoutApi.preview({
@@ -89,6 +96,9 @@ export function CheckoutPage() {
         return true;
       } catch (error) {
         const parsed = parseApiError(error);
+        if (parsed.isForbidden && /verif/i.test(parsed.message)) {
+          setNeedsVerification(true);
+        }
         if (parsed.fieldErrors.address_id?.[0]) {
           setAddressError(parsed.fieldErrors.address_id[0]);
         }
@@ -114,7 +124,6 @@ export function CheckoutPage() {
     if (cartLines.length > 0 && !createdOrder) {
       runPreview(selectedAddressId, appliedCoupon);
     }
-    // Only trigger initial/address/coupon preview sync when dependencies intentionally change
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cartLines.length, selectedAddressId, appliedCoupon]);
 
@@ -152,6 +161,7 @@ export function CheckoutPage() {
 
     setIsPlacingOrder(true);
     setPlaceOrderError(null);
+    setNeedsVerification(false);
 
     try {
       const orderRes = await checkoutApi.placeOrder({
@@ -168,6 +178,9 @@ export function CheckoutPage() {
       await startStripeSession(order.id);
     } catch (error) {
       const parsed = parseApiError(error);
+      if (parsed.isForbidden && /verif/i.test(parsed.message)) {
+        setNeedsVerification(true);
+      }
       if (parsed.fieldErrors.address_id?.[0]) {
         setAddressError(parsed.fieldErrors.address_id[0]);
         setStep(2);
@@ -188,11 +201,11 @@ export function CheckoutPage() {
 
   if (cartLoading) {
     return (
-      <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-        <Skeleton className="h-10 w-48" />
+      <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
+        <Skeleton className="h-12 w-56" />
         <div className="grid gap-8 lg:grid-cols-12">
-          <Skeleton className="h-96 rounded-2xl lg:col-span-8" />
-          <Skeleton className="h-72 rounded-2xl lg:col-span-4" />
+          <Skeleton className="h-96 rounded-[24px] lg:col-span-8" />
+          <Skeleton className="h-72 rounded-[24px] lg:col-span-4" />
         </div>
       </div>
     );
@@ -200,14 +213,14 @@ export function CheckoutPage() {
 
   if (cartLines.length === 0 && !createdOrder) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+      <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
         <EmptyState
-          icon={<ShoppingBag className="h-6 w-6" />}
-          title="Your cart is empty"
+          icon={<ShoppingBag className="h-5 w-5" />}
+          title="Your bag is empty."
           description="Add products to your shopping bag before starting checkout."
           action={
-            <Link to="/products">
-              <Button variant="primary">Browse Products</Button>
+            <Link to="/products" className={buttonStyles({ variant: 'secondary', pill: true })}>
+              Browse Products
             </Link>
           }
         />
@@ -221,29 +234,34 @@ export function CheckoutPage() {
   const shippingCost = addressError ? 0 : (previewData?.shipping_cost ?? 0);
   const discount = previewData?.discount ?? 0;
   const total = previewData?.total ?? Math.max(0, subtotal + shippingCost - discount);
-
   const isBusy = isPlacingOrder || isRedirecting;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 pb-20 sm:px-6 lg:px-8">
       <PageHeader
-        title="Checkout"
-        description="Review your items, confirm shipping city availability, and pay securely via Stripe."
+        eyebrow="Checkout"
+        title="Complete your order."
+        description="Confirm your bag, select your delivery city, and pay securely via Stripe."
         actions={
-          <Link to="/cart">
-            <Button variant="outline" size="sm" leftIcon={<ArrowLeft className="h-4 w-4" />}>
-              Back to Cart
-            </Button>
+          <Link
+            to="/cart"
+            className={buttonStyles({ variant: 'outline', size: 'sm', pill: true })}
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>Back to Bag</span>
           </Link>
         }
       />
 
-      {/* Stepper */}
-      <ol className="grid gap-3 sm:grid-cols-3" aria-label="Checkout steps">
+      {/* Apple Segmented Stepper */}
+      <ol
+        className="grid gap-2.5 rounded-[20px] bg-[#F5F5F7] p-2 sm:grid-cols-3"
+        aria-label="Checkout steps"
+      >
         {[
-          { num: 1 as Step, title: '1. Review Cart' },
-          { num: 2 as Step, title: '2. Shipping Address' },
-          { num: 3 as Step, title: '3. Confirm & Pay' },
+          { num: 1 as Step, title: 'Review Cart' },
+          { num: 2 as Step, title: 'Shipping Address' },
+          { num: 3 as Step, title: 'Confirm & Pay' },
         ].map((item) => {
           const isCurrent = step === item.num;
           const isDone = step > item.num;
@@ -254,18 +272,27 @@ export function CheckoutPage() {
                 disabled={Boolean(createdOrder)}
                 onClick={() => setStep(item.num)}
                 className={cn(
-                  'flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm font-semibold transition-colors',
+                  'flex w-full items-center gap-3 rounded-[14px] px-4 py-3 text-left text-[14px] font-medium transition-all duration-150',
                   isCurrent
-                    ? 'border-slate-900 bg-slate-900 text-white'
+                    ? 'bg-white text-[#1D1D1F] shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
                     : isDone
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                      ? 'text-[#1D8348] hover:bg-white/60'
+                      : 'text-[#6E6E73] hover:bg-white/50 hover:text-[#1D1D1F]'
                 )}
               >
                 {isDone ? (
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EBF9F0] text-[#1D8348]">
+                    <CheckCircle2 className="h-4 w-4" />
+                  </span>
                 ) : (
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-xs">
+                  <span
+                    className={cn(
+                      'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold tabular-nums',
+                      isCurrent
+                        ? 'bg-[#0071E3] text-white'
+                        : 'bg-black/[0.06] text-[#6E6E73]'
+                    )}
+                  >
                     {item.num}
                   </span>
                 )}
@@ -281,54 +308,70 @@ export function CheckoutPage() {
           variant="info"
           title={`Order #${createdOrder.id.slice(0, 8)} created and inventory reserved`}
         >
-          Your order is saved with status <strong>pending payment</strong>. Complete Stripe payment below to finalize it.
+          Your order is saved with status <strong>pending payment</strong>. Complete Stripe payment
+          below to finalize it.
         </Alert>
       )}
 
       {(placeOrderError || stripeError || previewError) && (
-        <Alert variant="error" title="Checkout notice">
+        <Alert
+          variant="error"
+          title="Checkout notice"
+          action={
+            needsVerification ? (
+              <Button
+                variant="outline"
+                size="sm"
+                pill
+                isLoading={resendVerification.isPending}
+                leftIcon={<MailCheck className="h-3.5 w-3.5" />}
+                onClick={() => resendVerification.mutate()}
+              >
+                Resend Verification
+              </Button>
+            ) : undefined
+          }
+        >
           {placeOrderError || stripeError || previewError}
         </Alert>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-12">
-        {/* Left Main Steps */}
+      <div className="grid gap-10 lg:grid-cols-12">
+        {/* Left Steps Column */}
         <div className="space-y-6 lg:col-span-8">
           {/* Step 1: Cart Review */}
           {step === 1 && (
             <Card>
               <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle>Cart Items ({cartLines.length})</CardTitle>
-                <Link to="/cart" className="text-xs font-semibold text-emerald-700 hover:underline">
+                <Link to="/cart" className="text-[13px] font-medium text-[#0071E3] hover:underline">
                   Edit bag
                 </Link>
               </CardHeader>
-              <CardContent className="divide-y divide-slate-100">
+              <CardContent className="divide-y divide-black/[0.06]">
                 {cartLines.map((line) => {
                   const enriched =
                     catalogProducts?.find((p) => p.id === line.product_id) ?? line.product;
                   const img = getPrimaryProductImage(enriched);
                   return (
-                    <div key={line.id} className="flex items-center justify-between gap-4 py-3.5">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+                    <div key={line.id} className="flex items-center justify-between gap-4 py-4">
+                      <div className="flex min-w-0 items-center gap-4">
+                        <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-[#F5F5F7] p-2">
                           {img ? (
                             <img
                               src={img.image_url}
                               alt={img.alt_text ?? enriched?.name ?? 'Item'}
-                              className="h-full w-full object-cover"
+                              className="max-h-full max-w-full object-contain mix-blend-multiply"
                             />
                           ) : (
-                            <div className="flex h-full w-full items-center justify-center text-slate-400">
-                              <ShoppingBag className="h-5 w-5" />
-                            </div>
+                            <ShoppingBag className="h-5 w-5 text-[#C5C5CA]" />
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className="truncate font-medium text-slate-900">
+                          <p className="truncate text-[15px] font-semibold text-[#1D1D1F]">
                             {enriched?.name ?? 'Product'}
                           </p>
-                          <p className="text-xs text-slate-500">
+                          <p className="mt-0.5 text-[13px] text-[#6E6E73]">
                             Qty {line.quantity} &times;{' '}
                             <MoneyDisplay amountInCentimes={line.unit_price} />
                           </p>
@@ -336,14 +379,16 @@ export function CheckoutPage() {
                       </div>
                       <MoneyDisplay
                         amountInCentimes={line.unit_price * line.quantity}
-                        className="shrink-0 font-semibold text-slate-900"
+                        className="shrink-0 text-[15px] font-semibold text-[#1D1D1F]"
                       />
                     </div>
                   );
                 })}
-                <div className="flex justify-end pt-4">
+                <div className="flex justify-end pt-5">
                   <Button
-                    variant="primary"
+                    variant="secondary"
+                    size="lg"
+                    pill
                     onClick={() => setStep(2)}
                     rightIcon={<ArrowRight className="h-4 w-4" />}
                   >
@@ -359,19 +404,20 @@ export function CheckoutPage() {
             <Card>
               <CardHeader className="flex flex-row items-center justify-between gap-2">
                 <CardTitle className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-slate-500" />
+                  <MapPin className="h-4 w-4 text-[#0071E3]" />
                   Select Shipping Address
                 </CardTitle>
                 <Button
                   variant="outline"
                   size="sm"
+                  pill
                   leftIcon={<Plus className="h-4 w-4" />}
                   onClick={() => setAddressModalOpen(true)}
                 >
                   New Address
                 </Button>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-5">
                 {addressError && (
                   <Alert variant="error" title="Shipping unavailable">
                     {addressError}
@@ -379,7 +425,7 @@ export function CheckoutPage() {
                 )}
 
                 {addressesQuery.isLoading ? (
-                  <Skeleton className="h-32 w-full rounded-xl" />
+                  <Skeleton className="h-36 w-full rounded-[18px]" />
                 ) : addressesQuery.isError ? (
                   <ErrorState
                     title="Could not load addresses"
@@ -388,17 +434,17 @@ export function CheckoutPage() {
                   />
                 ) : addresses.length === 0 ? (
                   <EmptyState
-                    icon={<MapPin className="h-6 w-6" />}
+                    icon={<MapPin className="h-5 w-5" />}
                     title="No shipping addresses"
                     description="Add a shipping address to calculate delivery cost and continue."
                     action={
-                      <Button variant="primary" onClick={() => setAddressModalOpen(true)}>
+                      <Button variant="secondary" pill onClick={() => setAddressModalOpen(true)}>
                         Add Shipping Address
                       </Button>
                     }
                   />
                 ) : (
-                  <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid gap-3.5 sm:grid-cols-2">
                     {addresses.map((address) => {
                       const isSelected = selectedAddressId === address.id;
                       return (
@@ -407,41 +453,58 @@ export function CheckoutPage() {
                           type="button"
                           onClick={() => setSelectedAddressId(address.id)}
                           className={cn(
-                            'rounded-xl border p-4 text-left transition-all',
+                            'relative rounded-[18px] border p-4 text-left transition-all duration-150',
                             isSelected
-                              ? 'border-slate-900 bg-slate-50 ring-2 ring-slate-900/10'
-                              : 'border-slate-200 bg-white hover:border-slate-300'
+                              ? 'border-[#0071E3] bg-[#F5F9FF] ring-[3px] ring-[#0071E3]/15'
+                              : 'border-black/[0.08] bg-white hover:border-black/20'
                           )}
                         >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-semibold text-slate-900">
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="text-[15px] font-semibold text-[#1D1D1F]">
                               {address.full_name}
                             </span>
-                            {address.is_default && <Badge variant="success">Default</Badge>}
+                            <div className="flex items-center gap-1.5">
+                              {address.is_default && <Badge variant="success">Default</Badge>}
+                              <span
+                                className={cn(
+                                  'flex h-5 w-5 items-center justify-center rounded-full border transition-colors',
+                                  isSelected
+                                    ? 'border-[#0071E3] bg-[#0071E3] text-white'
+                                    : 'border-[#D2D2D7] bg-white'
+                                )}
+                              >
+                                {isSelected && <Check className="h-3 w-3" />}
+                              </span>
+                            </div>
                           </div>
-                          <p className="mt-1 text-sm text-slate-600">{address.address_line}</p>
-                          <p className="text-sm text-slate-600">
+                          <p className="mt-1.5 text-[13px] text-[#424245]">
+                            {address.address_line}
+                          </p>
+                          <p className="text-[13px] text-[#6E6E73]">
                             {address.city}
                             {address.postal_code ? `, ${address.postal_code}` : ''} &middot;{' '}
                             {address.country}
                           </p>
-                          <p className="mt-1 text-xs text-slate-500">{address.phone}</p>
+                          <p className="mt-1.5 text-[12px] text-[#86868B]">{address.phone}</p>
                         </button>
                       );
                     })}
                   </div>
                 )}
 
-                <div className="flex items-center justify-between border-t border-slate-100 pt-4">
+                <div className="flex items-center justify-between border-t border-black/[0.06] pt-5">
                   <Button
                     variant="outline"
+                    pill
                     onClick={() => setStep(1)}
                     leftIcon={<ArrowLeft className="h-4 w-4" />}
                   >
                     Back
                   </Button>
                   <Button
-                    variant="primary"
+                    variant="secondary"
+                    size="lg"
+                    pill
                     disabled={!selectedAddressId || Boolean(addressError) || isPreviewLoading}
                     onClick={() => setStep(3)}
                     rightIcon={<ArrowRight className="h-4 w-4" />}
@@ -453,7 +516,7 @@ export function CheckoutPage() {
             </Card>
           )}
 
-          {/* Step 3: Coupon & Final Review */}
+          {/* Step 3: Coupon & Payment */}
           {step === 3 && (
             <Card>
               <CardHeader>
@@ -467,36 +530,34 @@ export function CheckoutPage() {
                 )}
 
                 {selectedAddress && (
-                  <div className="flex items-start justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                    <div className="text-sm">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  <div className="flex items-start justify-between gap-4 rounded-[18px] bg-[#F5F5F7] p-5">
+                    <div className="space-y-1 text-[14px]">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#86868B]">
                         Delivering To
                       </p>
-                      <p className="mt-1 font-semibold text-slate-900">
-                        {selectedAddress.full_name}
-                      </p>
-                      <p className="text-slate-600">
+                      <p className="font-semibold text-[#1D1D1F]">{selectedAddress.full_name}</p>
+                      <p className="text-[#424245]">
                         {selectedAddress.address_line}, {selectedAddress.city},{' '}
                         {selectedAddress.country}
                       </p>
-                      <p className="text-xs text-slate-500">{selectedAddress.phone}</p>
+                      <p className="text-[12px] text-[#6E6E73]">{selectedAddress.phone}</p>
                     </div>
                     {!createdOrder && (
-                      <Button variant="ghost" size="sm" onClick={() => setStep(2)}>
+                      <Button variant="ghost" size="sm" pill onClick={() => setStep(2)}>
                         Change
                       </Button>
                     )}
                   </div>
                 )}
 
-                {/* Coupon Form */}
+                {/* Promo Coupon */}
                 {!createdOrder && (
-                  <div className="space-y-2 rounded-xl border border-slate-200 p-4">
-                    <label className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-                      <Tag className="h-4 w-4 text-slate-500" />
+                  <div className="space-y-2.5 rounded-[18px] border border-black/[0.07] p-5">
+                    <label className="flex items-center gap-2 text-[14px] font-semibold text-[#1D1D1F]">
+                      <Tag className="h-4 w-4 text-[#0071E3]" />
                       Promo Coupon
                     </label>
-                    <div className="flex gap-2">
+                    <div className="flex items-start gap-2">
                       <div className="flex-1">
                         <Input
                           value={couponInput}
@@ -510,6 +571,8 @@ export function CheckoutPage() {
                       </div>
                       <Button
                         variant="outline"
+                        size="md"
+                        className="h-11"
                         onClick={handleApplyCoupon}
                         isLoading={isPreviewLoading}
                       >
@@ -518,6 +581,7 @@ export function CheckoutPage() {
                       {appliedCoupon && (
                         <Button
                           variant="ghost"
+                          className="h-11 px-3"
                           onClick={handleClearCoupon}
                           aria-label="Remove coupon"
                         >
@@ -526,17 +590,18 @@ export function CheckoutPage() {
                       )}
                     </div>
                     {appliedCoupon && !couponError && (
-                      <p className="text-xs font-medium text-emerald-700">
+                      <p className="text-[12px] font-medium text-[#1D8348]">
                         Coupon <strong>{appliedCoupon}</strong> applied.
                       </p>
                     )}
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.06] pt-5">
                   {!createdOrder ? (
                     <Button
                       variant="outline"
+                      pill
                       onClick={() => setStep(2)}
                       disabled={isBusy}
                       leftIcon={<ArrowLeft className="h-4 w-4" />}
@@ -550,6 +615,7 @@ export function CheckoutPage() {
                   <Button
                     variant="secondary"
                     size="lg"
+                    pill
                     isLoading={isBusy}
                     disabled={
                       isPreviewLoading ||
@@ -562,9 +628,11 @@ export function CheckoutPage() {
                   </Button>
                 </div>
 
-                <p className="flex items-center gap-2 text-xs text-slate-500">
-                  <Lock className="h-3.5 w-3.5 text-slate-400" />
-                  Final order status is confirmed authoritatively by the Stripe webhook after payment.
+                <p className="flex items-center gap-2 text-[12px] text-[#86868B]">
+                  <Lock className="h-3.5 w-3.5" />
+                  <span>
+                    Final order status is confirmed authoritatively by the Stripe webhook after payment.
+                  </span>
                 </p>
               </CardContent>
             </Card>
@@ -573,31 +641,34 @@ export function CheckoutPage() {
 
         {/* Right Summary Sidebar */}
         <div className="lg:col-span-4">
-          <Card className="sticky top-24">
+          <Card surface="tinted" className="sticky top-20 p-2">
             <CardHeader>
               <CardTitle>Order Summary</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <div className="flex justify-between text-slate-600">
+            <CardContent className="space-y-3 text-[14px]">
+              <div className="flex justify-between text-[#6E6E73]">
                 <span>Items ({cartLines.reduce((sum, l) => sum + l.quantity, 0)})</span>
-                <MoneyDisplay amountInCentimes={subtotal} />
+                <MoneyDisplay amountInCentimes={subtotal} className="font-medium text-[#1D1D1F]" />
               </div>
 
-              <div className="flex justify-between text-slate-600">
+              <div className="flex justify-between text-[#6E6E73]">
                 <span>Shipping</span>
                 {isPreviewLoading ? (
-                  <span className="text-slate-400">Calculating...</span>
+                  <span className="text-[#86868B]">Calculating...</span>
                 ) : addressError ? (
-                  <span className="text-red-600">Unavailable</span>
+                  <span className="font-medium text-[#D70015]">Unavailable</span>
                 ) : selectedAddressId ? (
-                  <MoneyDisplay amountInCentimes={shippingCost} />
+                  <MoneyDisplay
+                    amountInCentimes={shippingCost}
+                    className="font-medium text-[#1D1D1F]"
+                  />
                 ) : (
-                  <span className="text-slate-400">Select address</span>
+                  <span className="text-[#86868B]">Select address</span>
                 )}
               </div>
 
               {discount > 0 && (
-                <div className="flex justify-between text-emerald-700">
+                <div className="flex justify-between font-medium text-[#1D8348]">
                   <span>Discount {appliedCoupon ? `(${appliedCoupon})` : ''}</span>
                   <span>
                     -<MoneyDisplay amountInCentimes={discount} />
@@ -605,7 +676,7 @@ export function CheckoutPage() {
                 </div>
               )}
 
-              <div className="flex justify-between border-t border-slate-100 pt-3 text-base font-bold text-slate-900">
+              <div className="flex justify-between border-t border-black/[0.08] pt-4 text-[17px] font-semibold text-[#1D1D1F]">
                 <span>Total</span>
                 <MoneyDisplay amountInCentimes={total} />
               </div>

@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { ArrowRight, ShoppingCart } from 'lucide-react';
+import { ChevronRight, ShoppingCart } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ErrorState, MoneyDisplay, OrderStatusBadge, PageHeader } from '@/components/common';
 import {
-  Button,
+  buttonStyles,
   EmptyState,
   Pagination,
   Table,
@@ -26,8 +26,9 @@ export function AdminOrdersPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        eyebrow="Fulfillment"
         title="Orders Management"
-        description="Inspect customer orders, update fulfillment statuses, and issue Stripe refunds."
+        description="Inspect customer orders, advance fulfillment statuses, and issue Stripe refunds."
       />
 
       {ordersQuery.isLoading ? (
@@ -40,7 +41,7 @@ export function AdminOrdersPage() {
         />
       ) : orders.length === 0 ? (
         <EmptyState
-          icon={<ShoppingCart className="h-6 w-6" />}
+          icon={<ShoppingCart className="h-5 w-5" />}
           title="No orders found"
           description="Customer orders will appear here once placed."
         />
@@ -49,7 +50,7 @@ export function AdminOrdersPage() {
           <Table>
             <TableHead>
               <TableRow>
-                <TableHeader>Order ID</TableHeader>
+                <TableHeader>Order</TableHeader>
                 <TableHeader>Customer</TableHeader>
                 <TableHeader>Status</TableHeader>
                 <TableHeader>City</TableHeader>
@@ -61,38 +62,41 @@ export function AdminOrdersPage() {
             <TableBody>
               {orders.map((order) => (
                 <TableRow key={order.id}>
-                  <TableCell className="font-mono text-xs text-slate-600">
+                  <TableCell className="font-mono text-[13px] font-medium text-[#1D1D1F]">
                     #{order.id.slice(0, 8)}
                   </TableCell>
                   <TableCell>
-                    <p className="font-medium text-slate-900">
+                    <p className="font-semibold text-[#1D1D1F]">
                       {order.user
                         ? `${order.user.first_name} ${order.user.last_name}`
                         : order.shipping_full_name}
                     </p>
                     {order.user?.email && (
-                      <p className="text-xs text-slate-500">{order.user.email}</p>
+                      <p className="text-[12px] text-[#6E6E73]">{order.user.email}</p>
                     )}
                   </TableCell>
                   <TableCell>
                     <OrderStatusBadge status={order.status} />
                   </TableCell>
-                  <TableCell>{order.shipping_city}</TableCell>
-                  <TableCell className="text-right font-semibold text-slate-900">
+                  <TableCell className="text-[#424245]">{order.shipping_city}</TableCell>
+                  <TableCell className="text-right font-semibold text-[#1D1D1F]">
                     <MoneyDisplay amountInCentimes={order.total_amount} currency={order.currency} />
                   </TableCell>
-                  <TableCell className="text-xs text-slate-500">
+                  <TableCell className="text-[12px] text-[#6E6E73] tabular-nums">
                     {formatDateTime(order.created_at)}
                   </TableCell>
                   <TableCell className="text-right">
-                    <Link to={`/admin/orders/${order.id}`}>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
-                      >
-                        Manage
-                      </Button>
+                    <Link
+                      to={`/admin/orders/${order.id}`}
+                      className={buttonStyles({
+                        variant: 'ghost',
+                        size: 'sm',
+                        pill: true,
+                        className: 'text-[#0071E3] hover:bg-[#EFF6FF] hover:text-[#0066CC]',
+                      })}
+                    >
+                      <span>Manage</span>
+                      <ChevronRight className="h-3.5 w-3.5" />
                     </Link>
                   </TableCell>
                 </TableRow>

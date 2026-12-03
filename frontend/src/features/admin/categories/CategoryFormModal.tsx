@@ -114,7 +114,7 @@ export function CategoryFormModal({
             <button
               type="button"
               onClick={() => setValue('slug', slugify(nameValue), { shouldValidate: true })}
-              className="text-xs font-semibold text-emerald-700 hover:underline"
+              className="text-[12px] font-semibold text-[#0071E3] hover:underline"
             >
               Auto
             </button>
@@ -129,20 +129,20 @@ export function CategoryFormModal({
           {...register('description')}
         />
 
-        <label className="flex items-center gap-2.5 text-sm text-slate-700">
+        <label className="flex items-center gap-2.5 pt-1 text-[14px] text-[#424245]">
           <input
             type="checkbox"
-            className="h-4 w-4 rounded border-slate-300"
+            className="h-4 w-4 rounded border-[#D2D2D7] accent-[#0071E3]"
             {...register('is_active')}
           />
           <span>Category is active</span>
         </label>
 
-        <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
-          <Button variant="outline" onClick={onClose} disabled={isPending}>
+        <div className="flex justify-end gap-2.5 border-t border-black/[0.06] pt-5">
+          <Button variant="outline" pill onClick={onClose} disabled={isPending}>
             Cancel
           </Button>
-          <Button type="submit" variant="primary" isLoading={isPending}>
+          <Button type="submit" variant="secondary" pill isLoading={isPending}>
             {editingCategory ? 'Save Changes' : 'Create Category'}
           </Button>
         </div>

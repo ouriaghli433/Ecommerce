@@ -105,19 +105,19 @@ export function ProductImagesModal({ product, onClose }: ProductImagesModalProps
         isOpen={Boolean(product)}
         onClose={onClose}
         size="lg"
-        title={`Product Images — ${product?.name ?? ''}`}
-        description="Backend stores external image URLs via JSON (no binary multipart upload endpoint exists)."
+        title={product?.name ? `Product Images: ${product.name}` : 'Product Images'}
+        description="Attach external image URLs, set display order, and choose the primary showcase image."
       >
         <div className="space-y-6">
           {formError && <Alert variant="error">{formError}</Alert>}
 
           <form
             onSubmit={handleSubmit(onSubmit)}
-            className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4"
+            className="space-y-4 rounded-[18px] bg-[#F5F5F7] p-5"
             noValidate
           >
-            <p className="text-sm font-semibold text-slate-900">Add New Image URL</p>
-            <div className="grid gap-3 sm:grid-cols-12">
+            <p className="text-[14px] font-semibold text-[#1D1D1F]">Add New Image URL</p>
+            <div className="grid gap-3.5 sm:grid-cols-12">
               <div className="sm:col-span-8">
                 <Input
                   label="Image URL"
@@ -137,20 +137,20 @@ export function ProductImagesModal({ product, onClose }: ProductImagesModalProps
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-12 sm:items-end">
+            <div className="grid gap-3.5 sm:grid-cols-12 sm:items-end">
               <div className="sm:col-span-7">
                 <Input
                   label="Alt text (optional)"
-                  placeholder="Front view of product"
+                  placeholder="Front studio angle"
                   error={errors.alt_text?.message}
                   {...register('alt_text')}
                 />
               </div>
-              <div className="sm:col-span-5 flex items-center justify-between gap-2">
-                <label className="flex items-center gap-2 text-sm text-slate-700">
+              <div className="flex items-center justify-between gap-2 sm:col-span-5">
+                <label className="flex items-center gap-2 text-[14px] text-[#424245]">
                   <input
                     type="checkbox"
-                    className="h-4 w-4 rounded border-slate-300"
+                    className="h-4 w-4 rounded border-[#D2D2D7] accent-[#0071E3]"
                     {...register('is_primary')}
                   />
                   <span>Primary</span>
@@ -158,7 +158,8 @@ export function ProductImagesModal({ product, onClose }: ProductImagesModalProps
                 <Button
                   type="submit"
                   size="sm"
-                  variant="primary"
+                  variant="secondary"
+                  pill
                   isLoading={addImage.isPending}
                   leftIcon={<Plus className="h-4 w-4" />}
                 >
@@ -169,20 +170,22 @@ export function ProductImagesModal({ product, onClose }: ProductImagesModalProps
 
             {previewUrl && previewUrl.startsWith('http') && (
               <div className="flex items-center gap-3 pt-1">
-                <img
-                  src={previewUrl}
-                  alt="Preview"
-                  className="h-14 w-14 rounded-lg border border-slate-200 object-cover bg-white"
-                />
-                <span className="text-xs text-slate-500">Live URL preview</span>
+                <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-[12px] bg-white p-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.06)]">
+                  <img
+                    src={previewUrl}
+                    alt="Preview"
+                    className="max-h-full max-w-full object-contain"
+                  />
+                </div>
+                <span className="text-[12px] text-[#6E6E73]">Live URL preview</span>
               </div>
             )}
           </form>
 
           {imagesQuery.isLoading ? (
-            <div className="grid gap-3 sm:grid-cols-3">
-              <Skeleton className="h-36 rounded-xl" />
-              <Skeleton className="h-36 rounded-xl" />
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Skeleton className="h-40 rounded-[18px]" />
+              <Skeleton className="h-40 rounded-[18px]" />
             </div>
           ) : imagesQuery.isError ? (
             <ErrorState
@@ -191,8 +194,8 @@ export function ProductImagesModal({ product, onClose }: ProductImagesModalProps
               onRetry={() => imagesQuery.refetch()}
             />
           ) : (imagesQuery.data ?? []).length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 py-8 text-center text-sm text-slate-500">
-              <ImageIcon className="mb-2 h-6 w-6 text-slate-400" />
+            <div className="flex flex-col items-center justify-center rounded-[18px] bg-[#F5F5F7] py-10 text-center text-[14px] text-[#6E6E73]">
+              <ImageIcon className="mb-2 h-6 w-6 text-[#86868B]" />
               No images attached to this product yet.
             </div>
           ) : (
@@ -200,46 +203,51 @@ export function ProductImagesModal({ product, onClose }: ProductImagesModalProps
               {(imagesQuery.data ?? []).map((img) => (
                 <div
                   key={img.id}
-                  className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white"
+                  className="flex flex-col overflow-hidden rounded-[18px] border border-black/[0.07] bg-white"
                 >
-                  <div className="relative aspect-[4/3] bg-slate-100">
+                  <div className="relative flex aspect-[4/3] items-center justify-center bg-[#F5F5F7] p-4">
                     <img
                       src={img.image_url}
                       alt={img.alt_text ?? product?.name ?? 'Product image'}
-                      className="h-full w-full object-cover"
+                      className="max-h-full max-w-full object-contain mix-blend-multiply"
                     />
                     {img.is_primary && (
-                      <span className="absolute top-2 left-2">
-                        <Badge variant="success">Primary</Badge>
+                      <span className="absolute top-2.5 left-2.5">
+                        <Badge variant="info" dot>
+                          Primary
+                        </Badge>
                       </span>
                     )}
                   </div>
-                  <div className="flex flex-1 flex-col justify-between gap-2 p-3">
-                    <div className="text-xs text-slate-500">
-                      <p className="truncate font-medium text-slate-800">
+                  <div className="flex flex-1 flex-col justify-between gap-2.5 p-3.5">
+                    <div className="text-[12px] text-[#6E6E73]">
+                      <p className="truncate font-medium text-[#1D1D1F]">
                         {img.alt_text || 'No alt text'}
                       </p>
-                      <p>Order: {img.display_order}</p>
+                      <p className="tabular-nums">Order: {img.display_order}</p>
                     </div>
-                    <div className="flex items-center justify-between gap-1 border-t border-slate-100 pt-2">
+                    <div className="flex items-center justify-between gap-1 border-t border-black/[0.06] pt-2.5">
                       {!img.is_primary ? (
                         <Button
                           size="sm"
                           variant="ghost"
+                          pill
                           isLoading={updateImage.isPending}
                           leftIcon={<Star className="h-3.5 w-3.5" />}
                           onClick={() => handleSetPrimary(img)}
                         >
-                          Primary
+                          Set Primary
                         </Button>
                       ) : (
-                        <span className="text-xs font-medium text-emerald-700">Default cover</span>
+                        <span className="text-[12px] font-medium text-[#1D8348]">
+                          Default cover
+                        </span>
                       )}
                       <button
                         type="button"
                         onClick={() => setDeletingImage(img)}
                         aria-label="Delete image"
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                        className="rounded-full p-1.5 text-[#86868B] transition-colors hover:bg-[#FFF0F0] hover:text-[#D70015]"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
