@@ -87,7 +87,7 @@ class PaymentController extends Controller
                 'message' => 'Invalid webhook signature or payload.',
             ], 400);
         }
-
+        // get or create record on database 
         $webhookEvent = WebhookEvent::firstOrCreate(
             ['event_id' => $event->id],
             [
