@@ -3,7 +3,6 @@ import { Archive, Image as ImageIcon, Package, Pencil, Plus, Search } from 'luci
 import { useToast } from '@/app/providers/ToastProvider';
 import { ErrorState, MoneyDisplay, PageHeader } from '@/components/common';
 import {
-  Alert,
   Badge,
   Button,
   ConfirmDialog,
@@ -103,11 +102,13 @@ export function AdminProductsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        eyebrow="Catalog"
         title="Products"
-        description="Manage catalog items, pricing (MAD), attributes, and product images."
+        description="Manage active and archived catalog items, MAD pricing, specifications, and imagery."
         actions={
           <Button
-            variant="primary"
+            variant="secondary"
+            pill
             leftIcon={<Plus className="h-4 w-4" />}
             onClick={() => {
               setEditingProduct(null);
@@ -119,13 +120,9 @@ export function AdminProductsPage() {
         }
       />
 
-      <Alert variant="info">
-        Archived products (<code>is_active: false</code>) are excluded by the public <code>GET /api/product</code> endpoint,
-        so this view cross-references <code>GET /api/inventory</code> to keep archived items visible and reactivable.
-      </Alert>
-
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="w-full sm:max-w-xs">
+      {/* Filter Bar */}
+      <div className="flex flex-col gap-3 rounded-[20px] bg-[#F5F5F7] p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="w-full sm:max-w-sm">
           <Input
             type="search"
             value={search}
@@ -135,22 +132,31 @@ export function AdminProductsPage() {
             }}
             placeholder="Search name, SKU, slug..."
             leftElement={<Search className="h-4 w-4" />}
+            fieldSize="sm"
+            surface="elevated"
           />
         </div>
-        <div className="w-full sm:w-48">
-          <Select
-            aria-label="Filter product status"
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value as 'all' | 'active' | 'archived');
-              setPage(1);
-            }}
-            options={[
-              { value: 'all', label: 'All statuses' },
-              { value: 'active', label: 'Active only' },
-              { value: 'archived', label: 'Archived only' },
-            ]}
-          />
+        <div className="flex items-center gap-3">
+          <span className="text-[13px] text-[#6E6E73] tabular-nums">
+            {filtered.length} {filtered.length === 1 ? 'product' : 'products'}
+          </span>
+          <div className="w-44">
+            <Select
+              aria-label="Filter product status"
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value as 'all' | 'active' | 'archived');
+                setPage(1);
+              }}
+              fieldSize="sm"
+              surface="elevated"
+              options={[
+                { value: 'all', label: 'All statuses' },
+                { value: 'active', label: 'Active only' },
+                { value: 'archived', label: 'Archived only' },
+              ]}
+            />
+          </div>
         </div>
       </div>
 
@@ -167,9 +173,9 @@ export function AdminProductsPage() {
         />
       ) : paginated.length === 0 ? (
         <EmptyState
-          icon={<Package className="h-6 w-6" />}
+          icon={<Package className="h-5 w-5" />}
           title="No products found"
-          description="Create a product or adjust your search filter."
+          description="Create a product or adjust your current search filter."
         />
       ) : (
         <>
@@ -195,42 +201,43 @@ export function AdminProductsPage() {
                 return (
                   <TableRow key={product.id}>
                     <TableCell>
-                      <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+                      <div className="flex items-center gap-3.5">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[12px] bg-[#F5F5F7] p-1.5">
                           {img ? (
                             <img
                               src={img.image_url}
                               alt={product.name}
-                              className="h-full w-full object-cover"
+                              className="max-h-full max-w-full object-contain mix-blend-multiply"
                             />
                           ) : (
-                            <div className="flex h-full w-full items-center justify-center text-slate-400">
-                              <Package className="h-4 w-4" />
-                            </div>
+                            <Package className="h-4 w-4 text-[#C5C5CA]" />
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className="font-semibold text-slate-900">{product.name}</p>
-                          <p className="text-xs text-slate-400">{product.slug}</p>
+                          <p className="truncate font-semibold text-[#1D1D1F]">{product.name}</p>
+                          <p className="truncate text-[12px] text-[#86868B]">{product.slug}</p>
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="font-mono text-xs">{product.sku}</TableCell>
-                    <TableCell>{cat?.name ?? '—'}</TableCell>
-                    <TableCell className="font-semibold text-slate-900">
+                    <TableCell className="font-mono text-[12px] text-[#6E6E73]">
+                      {product.sku}
+                    </TableCell>
+                    <TableCell className="text-[#424245]">{cat?.name ?? '-'}</TableCell>
+                    <TableCell className="font-semibold text-[#1D1D1F]">
                       <MoneyDisplay amountInCentimes={product.price} />
                     </TableCell>
-                    <TableCell className="tabular-nums text-xs">
+                    <TableCell className="text-[12px] text-[#6E6E73] tabular-nums">
                       {available !== null ? (
                         <span>
-                          {available} avail ({product.inventory?.on_hand} on hand)
+                          <strong className="text-[#1D1D1F]">{available}</strong> avail (
+                          {product.inventory?.on_hand} on hand)
                         </span>
                       ) : (
-                        '—'
+                        '-'
                       )}
                     </TableCell>
                     <TableCell>
-                      <Badge variant={product.is_active ? 'success' : 'neutral'}>
+                      <Badge variant={product.is_active ? 'success' : 'neutral'} dot>
                         {product.is_active ? 'Active' : 'Archived'}
                       </Badge>
                     </TableCell>
@@ -239,28 +246,34 @@ export function AdminProductsPage() {
                         <Button
                           variant="ghost"
                           size="sm"
+                          pill
                           title="Manage Images"
+                          aria-label={`Manage images for ${product.name}`}
                           onClick={() => setImagesProduct(product)}
                         >
-                          <ImageIcon className="h-4 w-4" />
+                          <ImageIcon className="h-4 w-4 text-[#6E6E73]" />
                         </Button>
                         <Button
                           variant="ghost"
                           size="sm"
+                          pill
                           title="Edit Product"
+                          aria-label={`Edit ${product.name}`}
                           onClick={() => {
                             setEditingProduct(product);
                             setFormOpen(true);
                           }}
                         >
-                          <Pencil className="h-4 w-4" />
+                          <Pencil className="h-4 w-4 text-[#6E6E73]" />
                         </Button>
                         {product.is_active && (
                           <Button
                             variant="ghost"
                             size="sm"
+                            pill
                             title="Archive Product"
-                            className="text-amber-700 hover:bg-amber-50"
+                            aria-label={`Archive ${product.name}`}
+                            className="text-[#B25000] hover:bg-[#FFF6E6] hover:text-[#B25000]"
                             onClick={() => setArchivingProduct(product)}
                           >
                             <Archive className="h-4 w-4" />
@@ -290,10 +303,7 @@ export function AdminProductsPage() {
         editingProduct={editingProduct}
       />
 
-      <ProductImagesModal
-        product={imagesProduct}
-        onClose={() => setImagesProduct(null)}
-      />
+      <ProductImagesModal product={imagesProduct} onClose={() => setImagesProduct(null)} />
 
       <ConfirmDialog
         isOpen={Boolean(archivingProduct)}
@@ -301,7 +311,7 @@ export function AdminProductsPage() {
         onConfirm={handleConfirmArchive}
         isLoading={archiveProduct.isPending}
         title="Archive Product"
-        description={`Archiving "${archivingProduct?.name ?? ''}" sets is_active to false so customers can no longer purchase it.`}
+        description={`Archiving "${archivingProduct?.name ?? ''}" sets it inactive so customers can no longer purchase it.`}
         confirmLabel="Archive Product"
       />
     </div>

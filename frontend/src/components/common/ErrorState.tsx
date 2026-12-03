@@ -15,23 +15,27 @@ export function ErrorState({
   message,
   onRetry,
 }: ErrorStateProps) {
-  const resolvedMessage = message ?? (error ? parseApiError(error).message : 'An unexpected error occurred.');
+  const resolvedMessage =
+    message ?? (error ? parseApiError(error).message : 'An unexpected error occurred.');
 
   return (
     <div
       role="alert"
-      className="flex flex-col items-center justify-center rounded-2xl border border-red-200 bg-red-50/50 px-6 py-10 text-center"
+      className="flex flex-col items-center justify-center rounded-[24px] border border-[#D70015]/12 bg-[#FFF5F5] px-6 py-12 text-center"
     >
-      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-red-100 text-red-600">
+      <div className="mb-3.5 flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#D70015] shadow-[0_2px_8px_rgba(215,0,21,0.08)]">
         <AlertCircle className="h-5 w-5" />
       </div>
-      <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-      <p className="mt-1 max-w-md text-sm text-slate-600">{resolvedMessage}</p>
+      <h3 className="text-[17px] font-semibold tracking-[-0.015em] text-[#1D1D1F]">{title}</h3>
+      <p className="mt-1.5 max-w-md text-[14px] leading-relaxed text-[#6E6E73]">
+        {resolvedMessage}
+      </p>
       {onRetry && (
         <Button
           variant="outline"
           size="sm"
-          className="mt-4"
+          pill
+          className="mt-5"
           onClick={onRetry}
           leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
         >

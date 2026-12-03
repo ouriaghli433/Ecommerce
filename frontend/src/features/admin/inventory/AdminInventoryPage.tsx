@@ -48,11 +48,13 @@ export function AdminInventoryPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        eyebrow="Operations"
         title="Inventory & Stock Ledger"
-        description="Track on-hand, reserved, and available quantities and record manual stock movements."
+        description="Monitor on-hand, reserved, and available stock and record atomic ledger movements."
         actions={
           <Button
-            variant="primary"
+            variant="secondary"
+            pill
             disabled={inventories.length === 0}
             leftIcon={<Plus className="h-4 w-4" />}
             onClick={() => {
@@ -65,13 +67,16 @@ export function AdminInventoryPage() {
         }
       />
 
-      <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
+      {/* Apple Segmented Control */}
+      <div className="inline-flex rounded-full bg-[#F5F5F7] p-1">
         <button
           type="button"
           onClick={() => setTab('stock')}
           className={cn(
-            'rounded-lg px-4 py-2 text-sm font-medium transition-colors',
-            tab === 'stock' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
+            'rounded-full px-5 py-2 text-[13px] font-medium transition-all duration-150',
+            tab === 'stock'
+              ? 'bg-white text-[#1D1D1F] shadow-[0_1px_3px_rgba(0,0,0,0.08)]'
+              : 'text-[#6E6E73] hover:text-[#1D1D1F]'
           )}
         >
           Stock Levels ({inventories.length})
@@ -80,10 +85,10 @@ export function AdminInventoryPage() {
           type="button"
           onClick={() => setTab('movements')}
           className={cn(
-            'rounded-lg px-4 py-2 text-sm font-medium transition-colors',
+            'rounded-full px-5 py-2 text-[13px] font-medium transition-all duration-150',
             tab === 'movements'
-              ? 'bg-slate-900 text-white'
-              : 'text-slate-600 hover:text-slate-900'
+              ? 'bg-white text-[#1D1D1F] shadow-[0_1px_3px_rgba(0,0,0,0.08)]'
+              : 'text-[#6E6E73] hover:text-[#1D1D1F]'
           )}
         >
           Movement Ledger ({movements.length})
@@ -101,7 +106,7 @@ export function AdminInventoryPage() {
           />
         ) : inventories.length === 0 ? (
           <EmptyState
-            icon={<Boxes className="h-6 w-6" />}
+            icon={<Boxes className="h-5 w-5" />}
             title="No inventory records"
             description="Create a product first to initialize its inventory record."
           />
@@ -122,17 +127,22 @@ export function AdminInventoryPage() {
                 const available = inv.on_hand - inv.reserved;
                 return (
                   <TableRow key={inv.id}>
-                    <TableCell className="font-semibold text-slate-900">
+                    <TableCell className="font-semibold text-[#1D1D1F]">
                       {inv.product?.name ?? inv.product_id.slice(0, 8)}
                     </TableCell>
-                    <TableCell className="font-mono text-xs text-slate-500">
-                      {inv.product?.sku ?? '—'}
+                    <TableCell className="font-mono text-[12px] text-[#6E6E73]">
+                      {inv.product?.sku ?? '-'}
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">{inv.on_hand}</TableCell>
-                    <TableCell className="text-right tabular-nums">{inv.reserved}</TableCell>
+                    <TableCell className="text-right font-medium text-[#1D1D1F] tabular-nums">
+                      {inv.on_hand}
+                    </TableCell>
+                    <TableCell className="text-right text-[#6E6E73] tabular-nums">
+                      {inv.reserved}
+                    </TableCell>
                     <TableCell className="text-right">
                       <Badge
                         variant={available <= 0 ? 'danger' : available <= 5 ? 'warning' : 'success'}
+                        dot
                       >
                         {available}
                       </Badge>
@@ -141,6 +151,7 @@ export function AdminInventoryPage() {
                       <Button
                         size="sm"
                         variant="outline"
+                        pill
                         leftIcon={<ArrowUpDown className="h-3.5 w-3.5" />}
                         onClick={() => {
                           setSelectedInventoryId(inv.id);
@@ -183,10 +194,10 @@ export function AdminInventoryPage() {
           <TableBody>
             {movements.map((mov) => (
               <TableRow key={mov.id}>
-                <TableCell className="text-xs text-slate-500">
+                <TableCell className="text-[12px] text-[#6E6E73] tabular-nums">
                   {formatDateTime(mov.created_at)}
                 </TableCell>
-                <TableCell className="font-medium text-slate-900">
+                <TableCell className="font-medium text-[#1D1D1F]">
                   {productNameByInventoryId.get(mov.inventory_id) ??
                     mov.inventory?.product_id?.slice(0, 8) ??
                     mov.inventory_id.slice(0, 8)}
@@ -199,15 +210,15 @@ export function AdminInventoryPage() {
                 <TableCell
                   className={cn(
                     'text-right font-semibold tabular-nums',
-                    mov.quantity >= 0 ? 'text-emerald-700' : 'text-red-600'
+                    mov.quantity >= 0 ? 'text-[#1D8348]' : 'text-[#D70015]'
                   )}
                 >
                   {mov.quantity > 0 ? `+${mov.quantity}` : mov.quantity}
                 </TableCell>
-                <TableCell className="text-xs text-slate-500">
-                  {mov.reason ?? '—'}
+                <TableCell className="text-[13px] text-[#6E6E73]">
+                  {mov.reason ?? '-'}
                   {mov.reference_type && (
-                    <span className="ml-1.5 text-slate-400">
+                    <span className="ml-1.5 font-mono text-[11px] text-[#86868B]">
                       ({mov.reference_type} #{mov.reference_id?.slice(0, 8)})
                     </span>
                   )}

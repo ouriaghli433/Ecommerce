@@ -1,7 +1,16 @@
-import { ArrowRight, ShoppingBag } from 'lucide-react';
+import { ArrowRight, Lock, ShoppingBag } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ErrorState, MoneyDisplay, PageHeader } from '@/components/common';
-import { Alert, Button, Card, CardContent, CardHeader, CardTitle, EmptyState, Skeleton } from '@/components/ui';
+import {
+  Alert,
+  buttonStyles,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  EmptyState,
+  Skeleton,
+} from '@/components/ui';
 import { getUserRole, useAuthStore } from '@/store/authStore';
 import { CartLineItem } from './CartLineItem';
 import { useCart, useRemoveCartLine, useUpdateCartLine } from './useCart';
@@ -18,44 +27,45 @@ export function CartPage() {
   const isMutating = updateLine.isPending || removeLine.isPending;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl space-y-10 px-4 py-10 pb-20 sm:px-6 lg:px-8">
       <PageHeader
-        title="Shopping Cart"
+        eyebrow="Bag"
+        title="Review your bag."
         description={
           itemCount > 0
-            ? `${itemCount} ${itemCount === 1 ? 'item' : 'items'} in your bag`
-            : 'Review items in your shopping bag'
+            ? `${itemCount} ${itemCount === 1 ? 'item' : 'items'} ready for checkout.`
+            : 'Review items in your shopping bag.'
         }
       />
 
       {isLoading ? (
         <div className="grid gap-8 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-8">
-            <Skeleton className="h-28 w-full rounded-xl" />
-            <Skeleton className="h-28 w-full rounded-xl" />
+            <Skeleton className="h-32 w-full rounded-[20px]" />
+            <Skeleton className="h-32 w-full rounded-[20px]" />
           </div>
           <div className="lg:col-span-4">
-            <Skeleton className="h-56 w-full rounded-xl" />
+            <Skeleton className="h-64 w-full rounded-[24px]" />
           </div>
         </div>
       ) : isError ? (
         <ErrorState title="Could not load cart" error={error} onRetry={() => refetch()} />
       ) : cartLines.length === 0 ? (
         <EmptyState
-          icon={<ShoppingBag className="h-6 w-6" />}
-          title="Your shopping cart is empty"
-          description="Browse products to add items to your cart."
+          icon={<ShoppingBag className="h-5 w-5" />}
+          title="Your bag is empty."
+          description="Browse the catalog to add products to your bag."
           action={
-            <Link to="/products">
-              <Button variant="primary">Continue Shopping</Button>
+            <Link to="/products" className={buttonStyles({ variant: 'secondary', pill: true })}>
+              Continue Shopping
             </Link>
           }
         />
       ) : (
-        <div className="grid gap-8 lg:grid-cols-12">
+        <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-8">
             <Card>
-              <CardContent className="divide-y divide-slate-100 p-5">
+              <CardContent className="divide-y divide-black/[0.06] px-6 py-2">
                 {cartLines.map((line) => (
                   <CartLineItem
                     key={line.id}
@@ -72,53 +82,75 @@ export function CartPage() {
           </div>
 
           <div className="lg:col-span-4">
-            <Card>
+            <Card surface="tinted" className="sticky top-20 p-2">
               <CardHeader>
-                <CardTitle>Order Summary</CardTitle>
+                <CardTitle>Summary</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-slate-600">Subtotal ({itemCount} items)</span>
-                  <MoneyDisplay amountInCentimes={subtotal} className="font-semibold text-slate-900" />
+                <div className="space-y-2.5 text-[14px]">
+                  <div className="flex items-center justify-between text-[#6E6E73]">
+                    <span>Subtotal ({itemCount} {itemCount === 1 ? 'item' : 'items'})</span>
+                    <MoneyDisplay
+                      amountInCentimes={subtotal}
+                      className="font-medium text-[#1D1D1F]"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between text-[#6E6E73]">
+                    <span>Shipping &amp; Discounts</span>
+                    <span className="text-[13px] text-[#86868B]">Calculated at checkout</span>
+                  </div>
                 </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-slate-600">Shipping &amp; Discounts</span>
-                  <span className="text-slate-500">Calculated at checkout</span>
-                </div>
-                <div className="border-t border-slate-100 pt-3 flex items-center justify-between">
-                  <span className="text-base font-semibold text-slate-900">Estimated Total</span>
+
+                <div className="flex items-center justify-between border-t border-black/[0.08] pt-4">
+                  <span className="text-[16px] font-semibold text-[#1D1D1F]">Estimated Total</span>
                   <MoneyDisplay
                     amountInCentimes={subtotal}
-                    className="text-lg font-bold text-slate-900"
+                    className="text-[20px] font-semibold text-[#1D1D1F]"
                   />
                 </div>
 
                 {!token ? (
                   <div className="space-y-3 pt-2">
                     <Alert variant="info">
-                      Sign in or register to proceed to checkout. Your guest bag will merge automatically.
+                      Sign in or register to proceed. Your guest bag will transfer automatically.
                     </Alert>
-                    <Link to="/login" state={{ from: '/checkout' }} className="block">
-                      <Button variant="secondary" size="lg" className="w-full" rightIcon={<ArrowRight className="h-4 w-4" />}>
-                        Sign in to Checkout
-                      </Button>
+                    <Link
+                      to="/login"
+                      state={{ from: '/checkout' }}
+                      className={buttonStyles({
+                        variant: 'secondary',
+                        size: 'lg',
+                        pill: true,
+                        className: 'w-full',
+                      })}
+                    >
+                      <span>Sign in to Checkout</span>
+                      <ArrowRight className="h-4 w-4" />
                     </Link>
                   </div>
                 ) : role === 'admin' ? (
                   <Alert variant="warning">
-                    Checkout endpoints are restricted to customer accounts (`role:customer`).
+                    Checkout is restricted to customer accounts.
                   </Alert>
                 ) : (
-                  <Link to="/checkout" className="block pt-2">
-                    <Button
-                      variant="secondary"
-                      size="lg"
-                      className="w-full"
-                      rightIcon={<ArrowRight className="h-4 w-4" />}
+                  <div className="space-y-3 pt-2">
+                    <Link
+                      to="/checkout"
+                      className={buttonStyles({
+                        variant: 'secondary',
+                        size: 'lg',
+                        pill: true,
+                        className: 'w-full',
+                      })}
                     >
-                      Proceed to Checkout
-                    </Button>
-                  </Link>
+                      <span>Proceed to Checkout</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <p className="flex items-center justify-center gap-1.5 text-[12px] text-[#86868B]">
+                      <Lock className="h-3.5 w-3.5" />
+                      <span>Encrypted checkout via Stripe</span>
+                    </p>
+                  </div>
                 )}
               </CardContent>
             </Card>

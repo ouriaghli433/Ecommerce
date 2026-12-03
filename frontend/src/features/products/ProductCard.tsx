@@ -1,8 +1,10 @@
-import { Loader2, Package, Plus } from 'lucide-react';
+import { Check, Loader2, Package, Plus } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MoneyDisplay } from '@/components/common';
 import { useAddToCart } from '@/features/cart/useCart';
 import type { Category, Product } from '@/types';
+import { cn } from '@/utils/cn';
 import { getPrimaryProductImage } from '@/utils/product';
 
 interface ProductCardProps {
@@ -12,72 +14,87 @@ interface ProductCardProps {
 
 export function ProductCard({ product, category }: ProductCardProps) {
   const addToCart = useAddToCart();
+  const [justAdded, setJustAdded] = useState(false);
   const primaryImage = getPrimaryProductImage(product);
   const isAdding =
     addToCart.isPending && addToCart.variables?.product_id === product.id;
 
-  return (
-    <article className="group flex flex-col justify-between rounded-[22px] bg-[#F4F5F7] p-5 transition-all duration-200 hover:bg-[#ECEEF2]">
-      {/* Top Title + Circular Quick-Add */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <Link
-            to={`/products/${product.id}`}
-            className="line-clamp-2 text-[15px] font-semibold leading-snug text-slate-900 transition-colors hover:text-[#2454E8]"
-          >
-            {product.name}
-          </Link>
-          {category && (
-            <p className="mt-0.5 text-[11px] font-medium text-slate-400">
-              {category.name}
-            </p>
-          )}
-        </div>
+  const handleQuickAdd = () => {
+    addToCart.mutate(
+      { product_id: product.id, quantity: 1 },
+      {
+        onSuccess: () => {
+          setJustAdded(true);
+          window.setTimeout(() => setJustAdded(false), 1400);
+        },
+      }
+    );
+  };
 
-        <button
-          type="button"
-          disabled={isAdding}
-          aria-label={`Add ${product.name} to cart`}
-          title="Add to cart"
-          onClick={() => addToCart.mutate({ product_id: product.id, quantity: 1 })}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-slate-900 shadow-xs transition-all hover:bg-[#2454E8] hover:text-white disabled:opacity-60"
+  return (
+    <article className="group flex flex-col justify-between rounded-[24px] bg-[#F5F5F7] p-6 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-[#EFEFF2] hover:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.09)]">
+      {/* Top Meta & Title */}
+      <div className="space-y-1">
+        {category && (
+          <p className="text-[11px] font-medium tracking-[0.02em] text-[#86868B]">
+            {category.name}
+          </p>
+        )}
+        <Link
+          to={`/products/${product.id}`}
+          className="line-clamp-2 block text-[16px] font-semibold leading-[1.3] tracking-[-0.015em] text-[#1D1D1F] transition-colors group-hover:text-[#0071E3]"
         >
-          {isAdding ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Plus className="h-4 w-4" />
-          )}
-        </button>
+          {product.name}
+        </Link>
       </div>
 
-      {/* Centered Studio Image */}
+      {/* Studio Product Image */}
       <Link
         to={`/products/${product.id}`}
-        className="my-4 flex h-44 items-center justify-center overflow-hidden rounded-xl"
+        className="my-5 flex h-48 items-center justify-center overflow-hidden rounded-[16px]"
       >
         {primaryImage ? (
           <img
             src={primaryImage.image_url}
             alt={primaryImage.alt_text ?? product.name}
             loading="lazy"
-            className="max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+            className="max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.05]"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-slate-300">
-            <Package className="h-12 w-12" />
+          <div className="flex h-full w-full items-center justify-center text-[#C5C5CA]">
+            <Package className="h-12 w-12 stroke-[1.5]" />
           </div>
         )}
       </Link>
 
-      {/* Bottom Price */}
-      <div className="flex items-baseline justify-between gap-2 pt-1">
+      {/* Bottom Price & Quick Add */}
+      <div className="flex items-center justify-between gap-3 pt-1">
         <MoneyDisplay
           amountInCentimes={product.price}
-          className="text-base font-bold text-slate-900"
+          className="text-[15px] font-semibold tracking-[-0.01em] text-[#1D1D1F]"
         />
-        <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-          {product.sku}
-        </span>
+
+        <button
+          type="button"
+          disabled={isAdding}
+          aria-label={`Add ${product.name} to cart`}
+          title="Add to bag"
+          onClick={handleQuickAdd}
+          className={cn(
+            'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-all duration-200 active:scale-95 disabled:opacity-60',
+            justAdded
+              ? 'bg-[#1D8348] text-white'
+              : 'bg-white text-[#1D1D1F] hover:bg-[#0071E3] hover:text-white'
+          )}
+        >
+          {isAdding ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : justAdded ? (
+            <Check className="h-4 w-4" />
+          ) : (
+            <Plus className="h-4 w-4" />
+          )}
+        </button>
       </div>
     </article>
   );

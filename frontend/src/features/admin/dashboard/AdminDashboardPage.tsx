@@ -1,5 +1,12 @@
 import { useMemo } from 'react';
-import { AlertTriangle, Boxes, FolderTree, ShoppingCart, Tag } from 'lucide-react';
+import {
+  AlertTriangle,
+  Boxes,
+  ChevronRight,
+  FolderTree,
+  ShoppingCart,
+  Tag,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
   Bar,
@@ -12,9 +19,8 @@ import {
 } from 'recharts';
 import { ErrorState, MoneyDisplay, OrderStatusBadge, PageHeader } from '@/components/common';
 import {
-  Alert,
   Badge,
-  Button,
+  buttonStyles,
   Card,
   CardContent,
   CardDescription,
@@ -70,20 +76,15 @@ export function AdminDashboardPage() {
   return (
     <div className="space-y-8">
       <PageHeader
+        eyebrow="Operations"
         title="Admin Overview"
-        description="Real-time metrics derived directly from existing Laravel REST API endpoints."
+        description="Live store metrics across orders, inventory stock levels, categories, and active promotions."
       />
-
-      <Alert variant="info" title="Backend Analytics Scope">
-        The backend does not expose global revenue, customer count, or dashboard aggregation endpoints.
-        Cards below display real counts from <code>/api/orders</code>, <code>/api/inventory</code>,{' '}
-        <code>/api/category</code>, and <code>/api/coupons</code>.
-      </Alert>
 
       {isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-28 rounded-xl" />
+            <Skeleton key={i} className="h-32 rounded-[20px]" />
           ))}
         </div>
       ) : ordersQuery.isError || inventoryQuery.isError ? (
@@ -97,76 +98,75 @@ export function AdminDashboardPage() {
         />
       ) : (
         <>
-          {/* KPI Cards */}
+          {/* KPI Strip */}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Card>
-              <CardContent className="flex items-center justify-between p-5">
+              <CardContent className="flex items-start justify-between p-6">
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                    Total Orders
-                  </p>
-                  <p className="mt-1 text-2xl font-bold text-slate-900 tabular-nums">
+                  <p className="text-[12px] font-medium text-[#6E6E73]">Total Orders</p>
+                  <p className="mt-2 text-[32px] font-semibold leading-none tracking-[-0.03em] text-[#1D1D1F] tabular-nums">
                     {ordersPage?.total ?? 0}
                   </p>
+                  <p className="mt-2 text-[12px] text-[#86868B]">All time</p>
                 </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EFF6FF] text-[#0071E3]">
                   <ShoppingCart className="h-5 w-5" />
-                </div>
+                </span>
               </CardContent>
             </Card>
 
             <Card>
-              <CardContent className="flex items-center justify-between p-5">
+              <CardContent className="flex items-start justify-between p-6">
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                    Tracked SKUs
-                  </p>
-                  <p className="mt-1 text-2xl font-bold text-slate-900 tabular-nums">
+                  <p className="text-[12px] font-medium text-[#6E6E73]">Tracked SKUs</p>
+                  <p className="mt-2 text-[32px] font-semibold leading-none tracking-[-0.03em] text-[#1D1D1F] tabular-nums">
                     {inventories.length}
                   </p>
-                  <p className="text-xs text-slate-500">{activeProductsCount} active</p>
+                  <p className="mt-2 text-[12px] text-[#86868B] tabular-nums">
+                    {activeProductsCount} active in store
+                  </p>
                 </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EBF9F0] text-[#1D8348]">
                   <Boxes className="h-5 w-5" />
-                </div>
+                </span>
               </CardContent>
             </Card>
 
             <Card>
-              <CardContent className="flex items-center justify-between p-5">
+              <CardContent className="flex items-start justify-between p-6">
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                    Low Stock SKUs
-                  </p>
-                  <p className="mt-1 text-2xl font-bold text-amber-700 tabular-nums">
+                  <p className="text-[12px] font-medium text-[#6E6E73]">Low Stock SKUs</p>
+                  <p className="mt-2 text-[32px] font-semibold leading-none tracking-[-0.03em] text-[#B25000] tabular-nums">
                     {lowStockItems.length}
                   </p>
-                  <p className="text-xs text-slate-500">&le; {LOW_STOCK_THRESHOLD} available</p>
+                  <p className="mt-2 text-[12px] text-[#86868B]">
+                    &le; {LOW_STOCK_THRESHOLD} available units
+                  </p>
                 </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF6E6] text-[#B25000]">
                   <AlertTriangle className="h-5 w-5" />
-                </div>
+                </span>
               </CardContent>
             </Card>
 
             <Card>
-              <CardContent className="flex items-center justify-between p-5">
+              <CardContent className="flex items-start justify-between p-6">
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                    Categories &amp; Coupons
+                  <p className="text-[12px] font-medium text-[#6E6E73]">Catalog &amp; Promos</p>
+                  <p className="mt-2 text-[32px] font-semibold leading-none tracking-[-0.03em] text-[#1D1D1F] tabular-nums">
+                    {categories.length}
+                    <span className="mx-1 text-[20px] font-normal text-[#C5C5CA]">/</span>
+                    {activeCouponsCount}
                   </p>
-                  <p className="mt-1 text-2xl font-bold text-slate-900 tabular-nums">
-                    {categories.length} / {activeCouponsCount}
-                  </p>
-                  <p className="text-xs text-slate-500">Categories / Active coupons</p>
+                  <p className="mt-2 text-[12px] text-[#86868B]">Categories / Active coupons</p>
                 </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F5F5F7] text-[#1D1D1F]">
                   {activeCouponsCount > 0 ? (
                     <Tag className="h-5 w-5" />
                   ) : (
                     <FolderTree className="h-5 w-5" />
                   )}
-                </div>
+                </span>
               </CardContent>
             </Card>
           </div>
@@ -175,26 +175,58 @@ export function AdminDashboardPage() {
             {/* Inventory Chart */}
             <Card className="lg:col-span-7">
               <CardHeader>
-                <CardTitle>Inventory Distribution (Available vs Reserved)</CardTitle>
+                <CardTitle>Inventory Distribution</CardTitle>
                 <CardDescription>
-                  Live stock levels from <code>GET /api/inventory</code> (up to 8 SKUs).
+                  Available vs. reserved units across tracked catalog SKUs.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 {stockChartData.length === 0 ? (
-                  <p className="py-12 text-center text-sm text-slate-500">
+                  <p className="py-12 text-center text-[14px] text-[#6E6E73]">
                     No inventory records found.
                   </p>
                 ) : (
                   <div className="h-72 w-full">
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={stockChartData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                        <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                        <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
-                        <Tooltip />
-                        <Bar dataKey="available" name="Available" fill="#059669" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="reserved" name="Reserved" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                      <BarChart data={stockChartData} barGap={4}>
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          vertical={false}
+                          stroke="#E8E8ED"
+                        />
+                        <XAxis
+                          dataKey="name"
+                          tick={{ fontSize: 12, fill: '#6E6E73' }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <YAxis
+                          allowDecimals={false}
+                          tick={{ fontSize: 12, fill: '#86868B' }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <Tooltip
+                          cursor={{ fill: '#F5F5F7' }}
+                          contentStyle={{
+                            borderRadius: '14px',
+                            border: '1px solid rgba(0,0,0,0.08)',
+                            boxShadow: '0 10px 30px -8px rgba(0,0,0,0.12)',
+                            fontSize: '13px',
+                          }}
+                        />
+                        <Bar
+                          dataKey="available"
+                          name="Available"
+                          fill="#0071E3"
+                          radius={[6, 6, 0, 0]}
+                        />
+                        <Bar
+                          dataKey="reserved"
+                          name="Reserved"
+                          fill="#FF9500"
+                          radius={[6, 6, 0, 0]}
+                        />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -202,38 +234,42 @@ export function AdminDashboardPage() {
               </CardContent>
             </Card>
 
-            {/* Low Inventory Alerts */}
+            {/* Low Inventory Watchlist */}
             <Card className="lg:col-span-5">
-              <CardHeader className="flex flex-row items-center justify-between">
-                <div>
+              <CardHeader className="flex flex-row items-center justify-between gap-3">
+                <div className="min-w-0">
                   <CardTitle>Low Inventory</CardTitle>
-                  <CardDescription>SKUs with &le; {LOW_STOCK_THRESHOLD} available units</CardDescription>
+                  <CardDescription>SKUs with &le; {LOW_STOCK_THRESHOLD} available</CardDescription>
                 </div>
-                <Link to="/admin/inventory">
-                  <Button variant="outline" size="sm">
-                    Manage
-                  </Button>
+                <Link
+                  to="/admin/inventory"
+                  className={buttonStyles({ variant: 'outline', size: 'sm', pill: true })}
+                >
+                  Manage
                 </Link>
               </CardHeader>
-              <CardContent className="divide-y divide-slate-100">
+              <CardContent className="divide-y divide-black/[0.05]">
                 {lowStockItems.length === 0 ? (
-                  <p className="py-8 text-center text-sm text-slate-500">
-                    All SKUs have healthy available stock.
+                  <p className="py-10 text-center text-[14px] text-[#6E6E73]">
+                    All SKUs currently have healthy stock levels.
                   </p>
                 ) : (
                   lowStockItems.slice(0, 6).map((item) => {
                     const available = item.on_hand - item.reserved;
                     return (
-                      <div key={item.id} className="flex items-center justify-between py-2.5 text-sm">
-                        <div className="min-w-0 pr-3">
-                          <p className="truncate font-medium text-slate-900">
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between gap-3 py-3 text-[14px]"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-[#1D1D1F]">
                             {item.product?.name ?? item.product_id.slice(0, 8)}
                           </p>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-[12px] text-[#86868B] tabular-nums">
                             On hand: {item.on_hand} &middot; Reserved: {item.reserved}
                           </p>
                         </div>
-                        <Badge variant={available <= 0 ? 'danger' : 'warning'}>
+                        <Badge variant={available <= 0 ? 'danger' : 'warning'} dot>
                           {available} avail
                         </Badge>
                       </div>
@@ -246,32 +282,36 @@ export function AdminDashboardPage() {
 
           {/* Latest Orders Snapshot */}
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <div>
+            <CardHeader className="flex flex-row items-center justify-between gap-3">
+              <div className="min-w-0">
                 <CardTitle>Latest Orders</CardTitle>
-                <CardDescription>Most recent orders from page 1 of /api/orders</CardDescription>
+                <CardDescription>Most recent customer orders received by the store.</CardDescription>
               </div>
-              <Link to="/admin/orders">
-                <Button variant="outline" size="sm">
-                  View All Orders
-                </Button>
+              <Link
+                to="/admin/orders"
+                className={buttonStyles({ variant: 'outline', size: 'sm', pill: true })}
+              >
+                View All Orders
               </Link>
             </CardHeader>
-            <CardContent className="divide-y divide-slate-100">
+            <CardContent className="divide-y divide-black/[0.05] px-4 py-2">
               {recentOrders.length === 0 ? (
-                <p className="py-6 text-center text-sm text-slate-500">No orders placed yet.</p>
+                <p className="py-8 text-center text-[14px] text-[#6E6E73]">No orders placed yet.</p>
               ) : (
                 recentOrders.slice(0, 6).map((order) => (
                   <Link
                     key={order.id}
                     to={`/admin/orders/${order.id}`}
-                    className="flex flex-wrap items-center justify-between gap-3 py-3 transition-colors hover:bg-slate-50 px-2 rounded-lg"
+                    className="group flex flex-wrap items-center justify-between gap-3 rounded-[14px] px-3 py-3.5 transition-colors hover:bg-[#F5F5F7]"
                   >
                     <div>
-                      <p className="text-sm font-semibold text-slate-900">
-                        #{order.id.slice(0, 8)} &middot; {order.shipping_full_name}
+                      <p className="text-[14px] font-semibold text-[#1D1D1F]">
+                        <span className="font-mono text-[13px] text-[#6E6E73]">
+                          #{order.id.slice(0, 8)}
+                        </span>{' '}
+                        &middot; {order.shipping_full_name}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-[12px] text-[#6E6E73]">
                         {order.user?.email ?? order.shipping_city}
                       </p>
                     </div>
@@ -280,8 +320,9 @@ export function AdminDashboardPage() {
                       <MoneyDisplay
                         amountInCentimes={order.total_amount}
                         currency={order.currency}
-                        className="text-sm font-semibold text-slate-900"
+                        className="text-[14px] font-semibold text-[#1D1D1F]"
                       />
+                      <ChevronRight className="h-4 w-4 text-[#C5C5CA] transition-transform group-hover:translate-x-0.5 group-hover:text-[#1D1D1F]" />
                     </div>
                   </Link>
                 ))

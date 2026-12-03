@@ -1,18 +1,46 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  /* Apple-inspired Typography Scale */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+
+  /* Apple HIG Semantic Surface & Ink Tokens */
+  --color-canvas: #ffffff;
+  --color-surface: #f5f5f7;
+  --color-surface-hover: #ebebf0;
+  --color-surface-subtle: #fbfbfd;
+  --color-ink: #1d1d1f;
+  --color-ink-secondary: #6e6e73;
+  --color-ink-tertiary: #86868b;
+  --color-border-hairline: #e8e8ed;
+  --color-border-control: #d2d2d7;
+
+  /* Signature Apple Interactive Accent */
+  --color-accent: #0071e3;
+  --color-accent-hover: #0077ed;
+  --color-accent-active: #0066cc;
+
+  /* Apple HIG System Semantic Colors */
+  --color-system-green: #1d8348;
+  --color-system-amber: #b25000;
+  --color-system-red: #d70015;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-canvas);
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
+    letter-spacing: -0.022em;
   }
 
   button:not(:disabled),
@@ -21,8 +49,122 @@
   [role="button"] {
     cursor: pointer;
   }
+
+  /* Crisp focus rings following Apple HIG */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Guarantee clean native select rendering across Chromium/WebKit/Gecko */
+select.apple-select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  background-image: none !important;
+}
+
+select.apple-select::-ms-expand {
+  display: none;
+}
+
+select.apple-select::picker-icon {
+  display: none;
+}
+
+/* Subtle Apple-style entrance transitions */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes drawerEnterRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes drawerEnterLeft {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes toastEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 180ms cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+
+.animate-modal-enter {
+  animation: modalEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-drawer-right {
+  animation: drawerEnterRight 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-drawer-left {
+  animation: drawerEnterLeft 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-toast-enter {
+  animation: toastEnter 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Hide horizontal scrollbar smoothly for Apple category strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-fade-in,
+  .animate-modal-enter,
+  .animate-drawer-right,
+  .animate-drawer-left,
+  .animate-toast-enter {
+    animation: none;
+  }
 }

@@ -69,6 +69,8 @@ export function ProductFormModal({
 
   const nameValue = watch('name');
 
+  const defaultCategoryId = categories[0]?.id ?? '';
+
   useEffect(() => {
     if (!isOpen) return;
     setServerError(null);
@@ -98,12 +100,12 @@ export function ProductFormModal({
         sku: '',
         price_major: 100,
         description: '',
-        category_id: categories[0]?.id ?? '',
+        category_id: defaultCategoryId,
         is_active: true,
       });
       setAttrPairs([]);
     }
-  }, [isOpen, editingProduct, categories, reset]);
+  }, [isOpen, editingProduct, defaultCategoryId, reset]);
 
   const isPending = createProduct.isPending || updateProduct.isPending;
 
@@ -147,7 +149,7 @@ export function ProductFormModal({
       onClose={onClose}
       size="lg"
       title={editingProduct ? 'Edit Product' : 'Create Product'}
-      description="Price is entered in MAD and converted to integer centimes for the backend API."
+      description="Enter price in MAD; amounts are stored accurately in integer centimes."
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         {serverError && <Alert variant="error">{serverError}</Alert>}
@@ -167,7 +169,7 @@ export function ProductFormModal({
               <button
                 type="button"
                 onClick={() => setValue('slug', slugify(nameValue), { shouldValidate: true })}
-                className="text-xs font-semibold text-emerald-700 hover:underline"
+                className="text-[12px] font-semibold text-[#0071E3] hover:underline"
               >
                 Auto
               </button>
@@ -207,16 +209,17 @@ export function ProductFormModal({
           {...register('description')}
         />
 
-        {/* Dynamic JSON Attributes Builder */}
-        <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+        {/* Attributes Builder */}
+        <div className="space-y-3 rounded-[16px] bg-[#F5F5F7] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">
-              Attributes (JSON string)
+            <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#6E6E73]">
+              Specifications / Attributes
             </span>
             <Button
               type="button"
               size="sm"
               variant="outline"
+              pill
               leftIcon={<Plus className="h-3.5 w-3.5" />}
               onClick={() => setAttrPairs((prev) => [...prev, { key: '', value: '' }])}
             >
@@ -224,9 +227,9 @@ export function ProductFormModal({
             </Button>
           </div>
           {attrPairs.length === 0 ? (
-            <p className="text-xs text-slate-500">No attributes configured.</p>
+            <p className="text-[12px] text-[#86868B]">No attributes configured.</p>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {attrPairs.map((pair, idx) => (
                 <div key={idx} className="flex items-center gap-2">
                   <Input
@@ -253,7 +256,7 @@ export function ProductFormModal({
                     type="button"
                     aria-label="Remove attribute"
                     onClick={() => setAttrPairs((prev) => prev.filter((_, i) => i !== idx))}
-                    className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                    className="rounded-full p-2 text-[#86868B] transition-colors hover:bg-[#FFF0F0] hover:text-[#D70015]"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -263,20 +266,20 @@ export function ProductFormModal({
           )}
         </div>
 
-        <label className="flex items-center gap-2.5 text-sm text-slate-700">
+        <label className="flex items-center gap-2.5 pt-1 text-[14px] text-[#424245]">
           <input
             type="checkbox"
-            className="h-4 w-4 rounded border-slate-300 text-slate-900"
+            className="h-4 w-4 rounded border-[#D2D2D7] accent-[#0071E3]"
             {...register('is_active')}
           />
           <span>Product is active and visible in storefront</span>
         </label>
 
-        <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
-          <Button variant="outline" onClick={onClose} disabled={isPending}>
+        <div className="flex justify-end gap-2.5 border-t border-black/[0.06] pt-5">
+          <Button variant="outline" pill onClick={onClose} disabled={isPending}>
             Cancel
           </Button>
-          <Button type="submit" variant="primary" isLoading={isPending}>
+          <Button type="submit" variant="secondary" pill isLoading={isPending}>
             {editingProduct ? 'Update Product' : 'Create Product'}
           </Button>
         </div>

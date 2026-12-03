@@ -5,26 +5,47 @@ export type BadgeVariant = 'neutral' | 'primary' | 'success' | 'warning' | 'dang
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   variant?: BadgeVariant;
+  dot?: boolean;
 }
 
 const badgeClasses: Record<BadgeVariant, string> = {
-  neutral: 'bg-slate-100 text-slate-700 ring-slate-200',
-  primary: 'bg-slate-900 text-white ring-slate-900',
-  success: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-  warning: 'bg-amber-50 text-amber-800 ring-amber-200',
-  danger: 'bg-red-50 text-red-700 ring-red-200',
-  info: 'bg-sky-50 text-sky-700 ring-sky-200',
+  neutral: 'bg-[#F5F5F7] text-[#6E6E73]',
+  primary: 'bg-[#1D1D1F] text-white',
+  success: 'bg-[#EBF9F0] text-[#1D8348]',
+  warning: 'bg-[#FFF6E6] text-[#B25000]',
+  danger: 'bg-[#FFF0F0] text-[#D70015]',
+  info: 'bg-[#EFF6FF] text-[#0066CC]',
 };
 
-export function Badge({ className, variant = 'neutral', ...props }: BadgeProps) {
+const dotClasses: Record<BadgeVariant, string> = {
+  neutral: 'bg-[#86868B]',
+  primary: 'bg-white',
+  success: 'bg-[#28A745]',
+  warning: 'bg-[#FF9500]',
+  danger: 'bg-[#FF3B30]',
+  info: 'bg-[#0071E3]',
+};
+
+export function Badge({
+  className,
+  variant = 'neutral',
+  dot = false,
+  children,
+  ...props
+}: BadgeProps) {
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset',
+        'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-medium tracking-[-0.005em]',
         badgeClasses[variant],
         className
       )}
       {...props}
-    />
+    >
+      {dot && (
+        <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', dotClasses[variant])} aria-hidden="true" />
+      )}
+      {children}
+    </span>
   );
 }

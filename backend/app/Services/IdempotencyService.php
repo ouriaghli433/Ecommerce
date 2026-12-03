@@ -10,7 +10,7 @@ class IdempotencyService
 {
     public function makeRequestHash(
         string $endpoint,
-        array $data
+        array $data // validated => orderID
     ): string {
         ksort($data); // sort array by key 
 

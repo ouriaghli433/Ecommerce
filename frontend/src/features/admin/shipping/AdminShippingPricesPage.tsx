@@ -47,11 +47,13 @@ export function AdminShippingPricesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        eyebrow="Logistics"
         title="Shipping Prices"
-        description="Configure city-based delivery rates used by checkout preview and order placement."
+        description="Configure city-based delivery rates used automatically during checkout."
         actions={
           <Button
-            variant="primary"
+            variant="secondary"
+            pill
             leftIcon={<Plus className="h-4 w-4" />}
             onClick={() => {
               setEditing(null);
@@ -73,7 +75,7 @@ export function AdminShippingPricesPage() {
         />
       ) : items.length === 0 ? (
         <EmptyState
-          icon={<Truck className="h-6 w-6" />}
+          icon={<Truck className="h-5 w-5" />}
           title="No shipping rates configured"
           description="Add delivery rates by city so customers can complete checkout."
         />
@@ -83,7 +85,7 @@ export function AdminShippingPricesPage() {
             <TableHead>
               <TableRow>
                 <TableHeader>City</TableHeader>
-                <TableHeader>Cost</TableHeader>
+                <TableHeader>Delivery Cost</TableHeader>
                 <TableHeader>Status</TableHeader>
                 <TableHeader className="text-right">Actions</TableHeader>
               </TableRow>
@@ -91,12 +93,12 @@ export function AdminShippingPricesPage() {
             <TableBody>
               {items.map((item) => (
                 <TableRow key={item.id}>
-                  <TableCell className="font-semibold text-slate-900">{item.city}</TableCell>
-                  <TableCell>
+                  <TableCell className="font-semibold text-[#1D1D1F]">{item.city}</TableCell>
+                  <TableCell className="font-medium text-[#1D1D1F]">
                     <MoneyDisplay amountInCentimes={item.cost} />
                   </TableCell>
                   <TableCell>
-                    <Badge variant={item.is_active ? 'success' : 'neutral'}>
+                    <Badge variant={item.is_active ? 'success' : 'neutral'} dot>
                       {item.is_active ? 'Active' : 'Disabled'}
                     </Badge>
                   </TableCell>
@@ -105,18 +107,22 @@ export function AdminShippingPricesPage() {
                       <Button
                         variant="ghost"
                         size="sm"
+                        pill
+                        aria-label={`Edit ${item.city}`}
                         onClick={() => {
                           setEditing(item);
                           setModalOpen(true);
                         }}
                       >
-                        <Pencil className="h-4 w-4" />
+                        <Pencil className="h-4 w-4 text-[#6E6E73]" />
                       </Button>
                       {item.is_active && (
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="text-amber-700 hover:bg-amber-50"
+                          pill
+                          aria-label={`Disable ${item.city}`}
+                          className="text-[#B25000] hover:bg-[#FFF6E6] hover:text-[#B25000]"
                           onClick={() => setDisabling(item)}
                         >
                           <Ban className="h-4 w-4" />

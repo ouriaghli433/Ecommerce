@@ -26,16 +26,16 @@ export function AccountLayout() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl space-y-10 px-4 py-10 pb-20 sm:px-6 lg:px-8">
       <PageHeader
-        title="My Account"
-        description={
-          user ? `Signed in as ${user.first_name} ${user.last_name} (${user.email})` : undefined
-        }
+        eyebrow="Account"
+        title={user ? `${user.first_name} ${user.last_name}` : 'My Account'}
+        description={user ? user.email : undefined}
         actions={
           <Button
             variant="outline"
             size="sm"
+            pill
             isLoading={logout.isPending}
             leftIcon={<LogOut className="h-4 w-4" />}
             onClick={handleLogout}
@@ -47,7 +47,10 @@ export function AccountLayout() {
 
       <div className="grid gap-8 lg:grid-cols-12">
         <aside className="lg:col-span-3">
-          <nav className="flex flex-wrap gap-1.5 rounded-2xl border border-slate-200 bg-white p-2 lg:flex-col">
+          <nav
+            aria-label="Account sections"
+            className="flex flex-wrap gap-1.5 rounded-[20px] bg-[#F5F5F7] p-2 lg:sticky lg:top-20 lg:flex-col"
+          >
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -57,15 +60,24 @@ export function AccountLayout() {
                   end={item.end}
                   className={({ isActive }) =>
                     cn(
-                      'flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
+                      'flex items-center gap-2.5 rounded-[14px] px-3.5 py-2.5 text-[14px] font-medium transition-all duration-150',
                       isActive
-                        ? 'bg-slate-900 text-white'
-                        : 'text-slate-700 hover:bg-slate-100'
+                        ? 'bg-white text-[#1D1D1F] shadow-[0_1px_3px_rgba(0,0,0,0.08)]'
+                        : 'text-[#6E6E73] hover:bg-black/[0.04] hover:text-[#1D1D1F]'
                     )
                   }
                 >
-                  <Icon className="h-4 w-4" />
-                  <span>{item.label}</span>
+                  {({ isActive }) => (
+                    <>
+                      <Icon
+                        className={cn(
+                          'h-4 w-4',
+                          isActive ? 'text-[#0071E3]' : 'text-[#86868B]'
+                        )}
+                      />
+                      <span>{item.label}</span>
+                    </>
+                  )}
                 </NavLink>
               );
             })}

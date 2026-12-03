@@ -7,10 +7,26 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   hint?: string;
   leftElement?: ReactNode;
   rightElement?: ReactNode;
+  fieldSize?: 'sm' | 'md';
+  surface?: 'default' | 'elevated';
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, label, error, hint, id, leftElement, rightElement, ...props }, ref) => {
+  (
+    {
+      className,
+      label,
+      error,
+      hint,
+      id,
+      leftElement,
+      rightElement,
+      fieldSize = 'md',
+      surface = 'default',
+      ...props
+    },
+    ref
+  ) => {
     const generatedId = useId();
     const inputId = id ?? generatedId;
     const errorId = `${inputId}-error`;
@@ -21,14 +37,14 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-sm font-medium text-slate-700"
+            className="block text-[13px] font-medium text-[#1D1D1F]"
           >
             {label}
           </label>
         )}
         <div className="relative flex items-center">
           {leftElement && (
-            <span className="pointer-events-none absolute left-3 text-slate-400">
+            <span className="pointer-events-none absolute left-3.5 text-[#86868B]">
               {leftElement}
             </span>
           )}
@@ -38,28 +54,31 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             aria-invalid={Boolean(error)}
             aria-describedby={error ? errorId : hint ? hintId : undefined}
             className={cn(
-              'h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500',
+              'w-full rounded-[12px] border bg-white px-3.5 text-[14px] text-[#1D1D1F] placeholder:text-[#86868B] transition-all duration-150 focus:outline-none focus:ring-[3px] disabled:cursor-not-allowed disabled:bg-[#F5F5F7] disabled:text-[#86868B]',
+              fieldSize === 'sm' ? 'h-10' : 'h-11',
               error
-                ? 'border-red-400 focus:border-red-500 focus:ring-red-500/20'
-                : 'border-slate-300 focus:border-slate-900 focus:ring-slate-900/10',
-              Boolean(leftElement) && 'pl-9',
-              Boolean(rightElement) && 'pr-9',
+                ? 'border-[#D70015] focus:border-[#D70015] focus:ring-[#D70015]/15'
+                : surface === 'elevated'
+                  ? 'border-transparent shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:border-black/10 focus:border-[#0071E3] focus:ring-[#0071E3]/15'
+                  : 'border-[#D2D2D7] hover:border-[#B8B8BF] focus:border-[#0071E3] focus:ring-[#0071E3]/15',
+              Boolean(leftElement) && 'pl-10',
+              Boolean(rightElement) && 'pr-10',
               className
             )}
             {...props}
           />
           {rightElement && (
-            <span className="absolute right-3 flex items-center text-slate-400">
+            <span className="absolute right-3.5 flex items-center text-[#86868B]">
               {rightElement}
             </span>
           )}
         </div>
         {error ? (
-          <p id={errorId} className="text-xs font-medium text-red-600" role="alert">
+          <p id={errorId} className="text-xs font-medium text-[#D70015]" role="alert">
             {error}
           </p>
         ) : hint ? (
-          <p id={hintId} className="text-xs text-slate-500">
+          <p id={hintId} className="text-xs text-[#6E6E73]">
             {hint}
           </p>
         ) : null}

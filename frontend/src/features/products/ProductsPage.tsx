@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
+import { RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { ErrorState, PageHeader } from '@/components/common';
 import { Button, EmptyState, Input, Pagination, ProductCardSkeleton, Select } from '@/components/ui';
@@ -79,18 +79,21 @@ export function ProductsPage() {
     return filteredAndSorted.slice(start, start + PAGE_SIZE);
   }, [filteredAndSorted, safePage]);
 
+  const activeCategoryName = selectedCategory ? categoryMap.get(selectedCategory)?.name : null;
   const hasActiveFilters = Boolean(queryText || selectedCategory || sortBy !== 'latest');
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
       <PageHeader
-        title="Product Catalog"
-        description="Browse active store products. Search, category filtering, and sorting run locally on the live catalog."
+        eyebrow="Catalog"
+        title={activeCategoryName ?? 'All Products'}
+        description="Explore active store products with instant search, category filtering, and live inventory verification."
         actions={
           hasActiveFilters ? (
             <Button
               variant="outline"
               size="sm"
+              pill
               onClick={resetFilters}
               leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
             >
@@ -103,9 +106,9 @@ export function ProductsPage() {
       <div className="grid gap-8 lg:grid-cols-12">
         {/* Category Filter Sidebar */}
         <aside className="space-y-4 lg:col-span-3">
-          <div className="rounded-[22px] bg-[#F4F5F7] p-4">
-            <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <SlidersHorizontal className="h-4 w-4 text-[#2454E8]" />
+          <div className="rounded-[24px] bg-[#F5F5F7] p-5 lg:sticky lg:top-20">
+            <div className="mb-3.5 flex items-center gap-2 text-[13px] font-semibold text-[#1D1D1F]">
+              <SlidersHorizontal className="h-4 w-4 text-[#0071E3]" />
               <span>Categories</span>
             </div>
             <div className="flex flex-wrap gap-1.5 lg:flex-col">
@@ -113,10 +116,10 @@ export function ProductsPage() {
                 type="button"
                 onClick={() => updateParam('category', '')}
                 className={cn(
-                  'rounded-full px-3.5 py-2 text-left text-sm transition-colors',
+                  'rounded-full px-3.5 py-2 text-left text-[13px] transition-all duration-150',
                   selectedCategory === ''
-                    ? 'bg-[#2454E8] font-semibold text-white'
-                    : 'text-slate-700 hover:bg-white/80'
+                    ? 'bg-[#1D1D1F] font-medium text-white shadow-[0_1px_3px_rgba(0,0,0,0.12)]'
+                    : 'text-[#424245] hover:bg-white hover:text-[#1D1D1F]'
                 )}
               >
                 All Categories
@@ -127,10 +130,10 @@ export function ProductsPage() {
                   type="button"
                   onClick={() => updateParam('category', category.id)}
                   className={cn(
-                    'rounded-full px-3.5 py-2 text-left text-sm transition-colors',
+                    'rounded-full px-3.5 py-2 text-left text-[13px] transition-all duration-150',
                     selectedCategory === category.id
-                      ? 'bg-[#2454E8] font-semibold text-white'
-                      : 'text-slate-700 hover:bg-white/80'
+                      ? 'bg-[#1D1D1F] font-medium text-white shadow-[0_1px_3px_rgba(0,0,0,0.12)]'
+                      : 'text-[#424245] hover:bg-white hover:text-[#1D1D1F]'
                   )}
                 >
                   {category.name}
@@ -142,8 +145,9 @@ export function ProductsPage() {
 
         {/* Main Grid */}
         <div className="space-y-6 lg:col-span-9">
-          <div className="flex flex-col gap-3 rounded-[22px] bg-[#F4F5F7] p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="w-full sm:max-w-xs">
+          {/* Search & Sort Bar */}
+          <div className="flex flex-col gap-3 rounded-[20px] bg-[#F5F5F7] p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="w-full sm:max-w-sm">
               <Input
                 type="search"
                 value={queryText}
@@ -151,18 +155,22 @@ export function ProductsPage() {
                 placeholder="Search by name, SKU, description..."
                 aria-label="Filter catalog products"
                 leftElement={<Search className="h-4 w-4" />}
+                fieldSize="sm"
+                surface="elevated"
               />
             </div>
 
-            <div className="flex items-center gap-3">
-              <span className="shrink-0 text-xs font-medium text-slate-500 tabular-nums">
-                {totalItems} {totalItems === 1 ? 'product' : 'products'}
+            <div className="flex items-center justify-between gap-3 sm:justify-end">
+              <span className="shrink-0 text-[13px] font-medium text-[#6E6E73] tabular-nums">
+                {totalItems} {totalItems === 1 ? 'item' : 'items'}
               </span>
               <div className="w-48">
                 <Select
                   aria-label="Sort products"
                   value={sortBy}
                   onChange={(e) => updateParam('sort', e.target.value)}
+                  fieldSize="sm"
+                  surface="elevated"
                   options={[
                     { value: 'latest', label: 'Newest arrivals' },
                     { value: 'price_asc', label: 'Price: Low to High' },
@@ -174,8 +182,34 @@ export function ProductsPage() {
             </div>
           </div>
 
+          {/* Active Filter Pills */}
+          {(queryText || activeCategoryName) && (
+            <div className="flex flex-wrap items-center gap-2">
+              {activeCategoryName && (
+                <button
+                  type="button"
+                  onClick={() => updateParam('category', '')}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3 py-1 text-[12px] font-medium text-[#0066CC] transition-colors hover:bg-[#0071E3]/15"
+                >
+                  <span>Category: {activeCategoryName}</span>
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+              {queryText && (
+                <button
+                  type="button"
+                  onClick={() => updateParam('q', '')}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F7] px-3 py-1 text-[12px] font-medium text-[#1D1D1F] transition-colors hover:bg-[#EBEBF0]"
+                >
+                  <span>Search: &ldquo;{queryText}&rdquo;</span>
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+          )}
+
           {productsQuery.isLoading ? (
-            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {Array.from({ length: 6 }).map((_, idx) => (
                 <ProductCardSkeleton key={idx} />
               ))}
@@ -189,10 +223,10 @@ export function ProductsPage() {
           ) : paginatedProducts.length === 0 ? (
             <EmptyState
               title="No matching products"
-              description="Try adjusting your search query or clearing the category filter."
+              description="Try adjusting your search query or clearing your category filter."
               action={
                 hasActiveFilters ? (
-                  <Button variant="outline" onClick={resetFilters}>
+                  <Button variant="outline" pill onClick={resetFilters}>
                     Clear filters
                   </Button>
                 ) : undefined
@@ -200,7 +234,7 @@ export function ProductsPage() {
             />
           ) : (
             <>
-              <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {paginatedProducts.map((product) => (
                   <ProductCard
                     key={product.id}

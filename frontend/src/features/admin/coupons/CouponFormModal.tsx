@@ -21,7 +21,9 @@ const couponSchema = z
     is_active: z.boolean(),
   })
   .refine(
-    (data) => data.type !== 'percent' || (Number.isInteger(data.value_input) && data.value_input <= 100),
+    (data) =>
+      data.type !== 'percent' ||
+      (Number.isInteger(data.value_input) && data.value_input <= 100),
     {
       message: 'Percentage value must be a whole number between 1 and 100',
       path: ['value_input'],
@@ -150,7 +152,7 @@ export function CouponFormModal({
       onClose={onClose}
       size="lg"
       title={editingCoupon ? 'Edit Coupon' : 'Create Coupon'}
-      description="Coupon codes are automatically stored in uppercase by the backend."
+      description="Coupon codes are automatically normalized to uppercase."
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         {serverError && <Alert variant="error">{serverError}</Alert>}
@@ -226,20 +228,20 @@ export function CouponFormModal({
           />
         </div>
 
-        <label className="flex items-center gap-2.5 text-sm text-slate-700">
+        <label className="flex items-center gap-2.5 pt-1 text-[14px] text-[#424245]">
           <input
             type="checkbox"
-            className="h-4 w-4 rounded border-slate-300"
+            className="h-4 w-4 rounded border-[#D2D2D7] accent-[#0071E3]"
             {...register('is_active')}
           />
           <span>Coupon is active</span>
         </label>
 
-        <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
-          <Button variant="outline" onClick={onClose} disabled={isPending}>
+        <div className="flex justify-end gap-2.5 border-t border-black/[0.06] pt-5">
+          <Button variant="outline" pill onClick={onClose} disabled={isPending}>
             Cancel
           </Button>
-          <Button type="submit" variant="primary" isLoading={isPending}>
+          <Button type="submit" variant="secondary" pill isLoading={isPending}>
             {editingCoupon ? 'Save Changes' : 'Create Coupon'}
           </Button>
         </div>

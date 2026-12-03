@@ -27,15 +27,27 @@ const refundStatusMap: Record<RefundStatus, { label: string; variant: BadgeVaria
 
 export function OrderStatusBadge({ status }: { status: OrderStatus }) {
   const cfg = orderStatusMap[status] ?? { label: status, variant: 'neutral' as BadgeVariant };
-  return <Badge variant={cfg.variant}>{cfg.label}</Badge>;
+  return (
+    <Badge variant={cfg.variant} dot>
+      {cfg.label}
+    </Badge>
+  );
 }
 
 export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
   const cfg = paymentStatusMap[status] ?? { label: status, variant: 'neutral' as BadgeVariant };
-  return <Badge variant={cfg.variant}>{cfg.label}</Badge>;
+  return (
+    <Badge variant={cfg.variant} dot>
+      {cfg.label}
+    </Badge>
+  );
 }
 
 export function RefundStatusBadge({ status }: { status: RefundStatus }) {
   const cfg = refundStatusMap[status] ?? { label: status, variant: 'neutral' as BadgeVariant };
-  return <Badge variant={cfg.variant}>{cfg.label}</Badge>;
+  return (
+    <Badge variant={cfg.variant} dot>
+      {cfg.label}
+    </Badge>
+  );
 }
