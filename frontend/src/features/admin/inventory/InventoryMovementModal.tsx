@@ -56,16 +56,18 @@ export function InventoryMovementModal({
 
   const selectedType = watch('type');
 
+  const defaultInventoryId = preselectedInventoryId ?? inventories[0]?.id ?? '';
+
   useEffect(() => {
     if (!isOpen) return;
     setServerError(null);
     reset({
-      inventory_id: preselectedInventoryId ?? inventories[0]?.id ?? '',
+      inventory_id: defaultInventoryId,
       type: 'purchase',
       quantity: 1,
       reason: '',
     });
-  }, [isOpen, preselectedInventoryId, inventories, reset]);
+  }, [isOpen, defaultInventoryId, reset]);
 
   const onSubmit = async (values: MovementFormValues) => {
     setServerError(null);
@@ -94,9 +96,9 @@ export function InventoryMovementModal({
         {serverError && <Alert variant="error">{serverError}</Alert>}
 
         <Alert variant="info">
-          Backend <code>InventoryService</code> requires positive quantities (&gt; 0). Use{' '}
-          <strong>damage</strong> to decrease available stock or <strong>purchase</strong> /{' '}
-          <strong>return</strong> / <strong>adjustment</strong> to add stock.
+          Enter positive quantities (&gt; 0). Select <strong>damage</strong> to decrease available
+          stock, or <strong>purchase</strong> / <strong>return</strong> /{' '}
+          <strong>adjustment</strong> to add stock.
         </Alert>
 
         <Select
@@ -133,16 +135,16 @@ export function InventoryMovementModal({
 
         <Textarea
           label={selectedType === 'adjustment' ? 'Reason (required)' : 'Reason (optional)'}
-          placeholder="e.g. Initial warehouse restock"
+          placeholder="e.g. Warehouse restock"
           error={errors.reason?.message}
           {...register('reason')}
         />
 
-        <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
-          <Button variant="outline" onClick={onClose} disabled={createMovement.isPending}>
+        <div className="flex justify-end gap-2.5 border-t border-black/[0.06] pt-5">
+          <Button variant="outline" pill onClick={onClose} disabled={createMovement.isPending}>
             Cancel
           </Button>
-          <Button type="submit" variant="primary" isLoading={createMovement.isPending}>
+          <Button type="submit" variant="secondary" pill isLoading={createMovement.isPending}>
             Record Movement
           </Button>
         </div>

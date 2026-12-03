@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '@/utils/cn';
 
@@ -46,39 +47,44 @@ export function Modal({
 
   if (!isOpen) return null;
 
-  return (
+  const content = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby={title ? 'modal-title' : undefined}
     >
       <div
-        className="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px]"
+        className="animate-fade-in fixed inset-0 bg-black/35 backdrop-blur-sm"
         onClick={onClose}
         aria-hidden="true"
       />
       <div
         className={cn(
-          'relative z-10 flex max-h-[90vh] w-full flex-col rounded-2xl border border-slate-200 bg-white shadow-xl',
+          'animate-modal-enter relative z-10 flex max-h-[88vh] w-full flex-col overflow-hidden rounded-[24px] border border-black/[0.06] bg-white shadow-[0_24px_64px_-12px_rgba(0,0,0,0.22)]',
           sizeClasses[size]
         )}
       >
         {(title || description) && (
-          <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-4">
+          <div className="flex items-start justify-between gap-4 border-b border-black/[0.06] px-6 py-5">
             <div>
               {title && (
-                <h2 id="modal-title" className="text-lg font-semibold text-slate-900">
+                <h2
+                  id="modal-title"
+                  className="text-[19px] font-semibold tracking-[-0.02em] text-[#1D1D1F]"
+                >
                   {title}
                 </h2>
               )}
-              {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}
+              {description && (
+                <p className="mt-1 text-[13px] leading-relaxed text-[#6E6E73]">{description}</p>
+              )}
             </div>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F5F5F7] text-[#6E6E73] transition-colors hover:bg-[#EBEBF0] hover:text-[#1D1D1F]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -86,11 +92,14 @@ export function Modal({
         )}
         <div className="overflow-y-auto px-6 py-5">{children}</div>
         {footer && (
-          <div className="flex items-center justify-end gap-2 border-t border-slate-100 px-6 py-4">
+          <div className="flex items-center justify-end gap-2.5 border-t border-black/[0.06] bg-[#FBFBFD] px-6 py-4">
             {footer}
           </div>
         )}
       </div>
     </div>
   );
+
+  if (typeof document === 'undefined') return content;
+  return createPortal(content, document.body);
 }

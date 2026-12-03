@@ -26,7 +26,8 @@ export function AddressFormModal({
   const updateAddress = useUpdateAddress();
   const [serverError, setServerError] = useState<string | null>(null);
 
-  const cities = citiesQuery.data ?? [];
+  const cities = useMemo(() => citiesQuery.data ?? [], [citiesQuery.data]);
+  const defaultCity = cities[0]?.city ?? '';
 
   const cityOptions = useMemo(() => {
     const opts = cities.map((c) => ({
@@ -84,13 +85,13 @@ export function AddressFormModal({
         full_name: '',
         phone: '',
         address_line: '',
-        city: cities[0]?.city ?? '',
+        city: defaultCity,
         postal_code: '',
         country: 'Morocco',
         is_default: false,
       });
     }
-  }, [isOpen, editingAddress, cities, reset]);
+  }, [isOpen, editingAddress, defaultCity, reset]);
 
   const isPending = createAddress.isPending || updateAddress.isPending;
 
@@ -118,7 +119,7 @@ export function AddressFormModal({
       isOpen={isOpen}
       onClose={onClose}
       title={editingAddress ? 'Edit Shipping Address' : 'Add Shipping Address'}
-      description="Cities are loaded directly from active database shipping zones to ensure exact rate matching."
+      description="Delivery cities sync directly with active shipping zones for exact checkout rates."
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         {serverError && <Alert variant="error">{serverError}</Alert>}
@@ -181,22 +182,23 @@ export function AddressFormModal({
           />
         </div>
 
-        <label className="flex items-center gap-2.5 text-sm text-slate-700">
+        <label className="flex items-center gap-2.5 pt-1 text-[14px] text-[#424245]">
           <input
             type="checkbox"
-            className="h-4 w-4 rounded border-slate-300 text-[#2454E8] focus:ring-[#2454E8]"
+            className="h-4 w-4 rounded border-[#D2D2D7] accent-[#0071E3]"
             {...register('is_default')}
           />
           <span>Set as default shipping address</span>
         </label>
 
-        <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
-          <Button variant="outline" onClick={onClose} disabled={isPending}>
+        <div className="flex justify-end gap-2.5 border-t border-black/[0.06] pt-5">
+          <Button variant="outline" pill onClick={onClose} disabled={isPending}>
             Cancel
           </Button>
           <Button
             type="submit"
             variant="secondary"
+            pill
             isLoading={isPending}
             disabled={citiesQuery.isLoading || cityOptions.length === 0}
           >

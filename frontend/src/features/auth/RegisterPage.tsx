@@ -4,7 +4,16 @@ import { Eye, EyeOff, UserPlus } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useToast } from '@/app/providers/ToastProvider';
-import { Alert, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input } from '@/components/ui';
+import {
+  Alert,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Input,
+} from '@/components/ui';
 import { applyLaravelFieldErrors } from '@/services/http/errorParser';
 import { useCartStore } from '@/store/cartStore';
 import { registerSchema, type RegisterFormValues } from './schemas';
@@ -55,17 +64,19 @@ export function RegisterPage() {
   };
 
   return (
-    <Card className="border-slate-200 shadow-sm">
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold">Create customer account</CardTitle>
-        <CardDescription>
-          Register to save shipping addresses, track orders, and check out seamlessly.
+    <Card className="rounded-[28px] border-black/[0.06] p-2 shadow-[0_12px_40px_-14px_rgba(0,0,0,0.08)]">
+      <CardHeader className="space-y-1.5 pb-4 text-center">
+        <CardTitle className="text-[26px] font-semibold tracking-[-0.025em]">
+          Create your account
+        </CardTitle>
+        <CardDescription className="text-[14px]">
+          Save shipping addresses, track orders, and check out effortlessly.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-5">
         {guestToken && (
           <Alert variant="info">
-            Items currently in your guest cart will be transferred to your new account automatically.
+            Items currently in your guest bag will transfer to your new account automatically.
           </Alert>
         )}
 
@@ -113,7 +124,7 @@ export function RegisterPage() {
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="text-slate-400 hover:text-slate-600"
+                className="text-[#86868B] transition-colors hover:text-[#1D1D1F]"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -132,8 +143,10 @@ export function RegisterPage() {
 
           <Button
             type="submit"
-            className="w-full"
+            variant="secondary"
             size="lg"
+            pill
+            className="mt-2 w-full"
             isLoading={registerMutation.isPending}
             leftIcon={<UserPlus className="h-4 w-4" />}
           >
@@ -141,9 +154,13 @@ export function RegisterPage() {
           </Button>
         </form>
 
-        <p className="text-center text-sm text-slate-600">
+        <p className="pt-2 text-center text-[14px] text-[#6E6E73]">
           Already have an account?{' '}
-          <Link to="/login" state={location.state} className="font-semibold text-emerald-700 hover:underline">
+          <Link
+            to="/login"
+            state={location.state}
+            className="font-medium text-[#0071E3] hover:underline"
+          >
             Sign in
           </Link>
         </p>

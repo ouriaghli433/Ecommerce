@@ -1,4 +1,4 @@
-# ATELIER — E-Commerce Frontend
+# VERAN E-Commerce Frontend
 
 Production-ready React + TypeScript storefront and admin dashboard integrated directly with the Laravel 11 REST API in `../backend`.
 
@@ -45,7 +45,7 @@ Available variables:
 | Variable | Description | Default |
 | :--- | :--- | :--- |
 | `VITE_API_BASE_URL` | Base URL of the Laravel `/api` endpoints | `http://localhost:8080/api` |
-| `VITE_APP_NAME` | Brand name rendered in header, auth, and footer | `ATELIER` |
+| `VITE_APP_NAME` | Brand name rendered in header, auth, and footer | `VERAN` |
 
 > **Stripe Redirect Alignment:** The backend `backend/.env` configures `FRONTEND_URL=http://localhost:3000` for Stripe Checkout `success_url` (`/checkout/success?session_id={CHECKOUT_SESSION_ID}`) and `cancel_url` (`/checkout/cancel`). Vite is configured to run on port `3000` by default so Stripe redirects return cleanly during local development.
 
@@ -126,7 +126,7 @@ The frontend adheres strictly to the actual Laravel backend endpoints and busine
 cd frontend
 docker build \
   --build-arg VITE_API_BASE_URL=https://api.yourdomain.com/api \
-  --build-arg VITE_APP_NAME=ATELIER \
+  --build-arg VITE_APP_NAME=VERAN \
   -t ecommerce-frontend:latest .
 
 docker run -d -p 3000:80 --name ecommerce-frontend ecommerce-frontend:latest

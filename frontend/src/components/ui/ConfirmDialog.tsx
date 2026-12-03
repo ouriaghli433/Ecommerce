@@ -32,16 +32,16 @@ export function ConfirmDialog({
       size="sm"
       footer={
         <>
-          <Button variant="outline" onClick={onClose} disabled={isLoading}>
+          <Button variant="outline" pill onClick={onClose} disabled={isLoading}>
             {cancelLabel}
           </Button>
-          <Button variant={variant} onClick={onConfirm} isLoading={isLoading}>
+          <Button variant={variant} pill onClick={onConfirm} isLoading={isLoading}>
             {confirmLabel}
           </Button>
         </>
       }
     >
-      <p className="text-sm text-slate-600">{description}</p>
+      <p className="text-[14px] leading-relaxed text-[#6E6E73]">{description}</p>
     </Modal>
   );
 }

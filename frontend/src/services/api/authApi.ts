@@ -28,4 +28,11 @@ export const authApi = {
     const { data } = await axiosInstance.post<LogoutResponse>('/logout');
     return data;
   },
+
+  async resendVerification(): Promise<{ message: string }> {
+    const { data } = await axiosInstance.post<{ message: string }>(
+      '/email/verification-notification'
+    );
+    return data;
+  },
 };

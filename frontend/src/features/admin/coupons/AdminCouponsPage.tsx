@@ -45,11 +45,13 @@ export function AdminCouponsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        eyebrow="Promotions"
         title="Coupons"
-        description="Manage promotional discount codes, minimum thresholds, and usage windows."
+        description="Manage promotional discount codes, order thresholds, and validity windows."
         actions={
           <Button
-            variant="primary"
+            variant="secondary"
+            pill
             leftIcon={<Plus className="h-4 w-4" />}
             onClick={() => {
               setEditing(null);
@@ -71,7 +73,7 @@ export function AdminCouponsPage() {
         />
       ) : coupons.length === 0 ? (
         <EmptyState
-          icon={<Tag className="h-6 w-6" />}
+          icon={<Tag className="h-5 w-5" />}
           title="No coupons created"
           description="Create your first promotional coupon code."
         />
@@ -91,28 +93,28 @@ export function AdminCouponsPage() {
           <TableBody>
             {coupons.map((coupon) => (
               <TableRow key={coupon.id}>
-                <TableCell className="font-mono font-bold text-slate-900">
+                <TableCell className="font-mono text-[13px] font-semibold text-[#1D1D1F]">
                   {coupon.code}
                 </TableCell>
-                <TableCell>
+                <TableCell className="font-medium text-[#1D1D1F]">
                   {coupon.type === 'percent' ? (
                     <span>{coupon.value}% off</span>
                   ) : (
                     <MoneyDisplay amountInCentimes={coupon.value} />
                   )}
                 </TableCell>
-                <TableCell>
+                <TableCell className="text-[#424245]">
                   <MoneyDisplay amountInCentimes={coupon.min_order_amount} />
                 </TableCell>
-                <TableCell className="text-xs text-slate-500">
+                <TableCell className="text-[12px] text-[#6E6E73]">
                   Global: {coupon.max_usage ?? '∞'} &middot; User: {coupon.per_user_limit ?? '∞'}
                 </TableCell>
-                <TableCell className="text-xs text-slate-500">
+                <TableCell className="text-[12px] text-[#6E6E73]">
                   {coupon.starts_at ? formatDate(coupon.starts_at) : 'Anytime'} &rarr;{' '}
                   {coupon.expires_at ? formatDate(coupon.expires_at) : 'No expiry'}
                 </TableCell>
                 <TableCell>
-                  <Badge variant={coupon.is_active ? 'success' : 'neutral'}>
+                  <Badge variant={coupon.is_active ? 'success' : 'neutral'} dot>
                     {coupon.is_active ? 'Active' : 'Disabled'}
                   </Badge>
                 </TableCell>
@@ -121,18 +123,22 @@ export function AdminCouponsPage() {
                     <Button
                       variant="ghost"
                       size="sm"
+                      pill
+                      aria-label={`Edit ${coupon.code}`}
                       onClick={() => {
                         setEditing(coupon);
                         setModalOpen(true);
                       }}
                     >
-                      <Pencil className="h-4 w-4" />
+                      <Pencil className="h-4 w-4 text-[#6E6E73]" />
                     </Button>
                     {coupon.is_active && (
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-amber-700 hover:bg-amber-50"
+                        pill
+                        aria-label={`Disable ${coupon.code}`}
+                        className="text-[#B25000] hover:bg-[#FFF6E6] hover:text-[#B25000]"
                         onClick={() => setDisabling(coupon)}
                       >
                         <Ban className="h-4 w-4" />

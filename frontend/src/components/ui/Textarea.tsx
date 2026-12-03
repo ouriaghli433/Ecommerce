@@ -15,7 +15,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     return (
       <div className="w-full space-y-1.5">
         {label && (
-          <label htmlFor={textareaId} className="block text-sm font-medium text-slate-700">
+          <label htmlFor={textareaId} className="block text-[13px] font-medium text-[#1D1D1F]">
             {label}
           </label>
         )}
@@ -24,20 +24,20 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           id={textareaId}
           aria-invalid={Boolean(error)}
           className={cn(
-            'min-h-[88px] w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-slate-50',
+            'min-h-[96px] w-full rounded-[12px] border bg-white px-3.5 py-2.5 text-[14px] text-[#1D1D1F] placeholder:text-[#86868B] transition-all duration-150 focus:outline-none focus:ring-[3px] disabled:cursor-not-allowed disabled:bg-[#F5F5F7] disabled:text-[#86868B]',
             error
-              ? 'border-red-400 focus:border-red-500 focus:ring-red-500/20'
-              : 'border-slate-300 focus:border-slate-900 focus:ring-slate-900/10',
+              ? 'border-[#D70015] focus:border-[#D70015] focus:ring-[#D70015]/15'
+              : 'border-[#D2D2D7] hover:border-[#B8B8BF] focus:border-[#0071E3] focus:ring-[#0071E3]/15',
             className
           )}
           {...props}
         />
         {error ? (
-          <p className="text-xs font-medium text-red-600" role="alert">
+          <p className="text-xs font-medium text-[#D70015]" role="alert">
             {error}
           </p>
         ) : hint ? (
-          <p className="text-xs text-slate-500">{hint}</p>
+          <p className="text-xs text-[#6E6E73]">{hint}</p>
         ) : null}
       </div>
     );

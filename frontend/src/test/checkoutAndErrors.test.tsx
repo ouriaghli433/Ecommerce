@@ -269,6 +269,10 @@ describe('Checkout Initiation, Stripe Return Verification, and Error Parsing', (
   });
 
   it('populates address city select options from database shipping cities', async () => {
+    vi.spyOn(cartApi, 'get').mockResolvedValue({
+      cart: { ...sampleCart, cart_lines: [] },
+      guest_token: null,
+    });
     vi.spyOn(addressApi, 'list').mockResolvedValue([]);
     vi.spyOn(shippingApi, 'listCities').mockResolvedValue([
       { id: 'city-1', city: 'Casablanca', cost: 3000 },

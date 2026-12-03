@@ -1,18 +1,19 @@
 import { useMemo } from 'react';
 import {
   ArrowRight,
+  ChevronRight,
+  CreditCard,
   Headphones,
   Package,
   ShieldCheck,
-  SlidersHorizontal,
   Truck,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { ErrorState } from '@/components/common';
-import { Button, EmptyState, ProductCardSkeleton, Skeleton } from '@/components/ui';
+import { ErrorState, MoneyDisplay } from '@/components/common';
+import { buttonStyles, EmptyState, ProductCardSkeleton, Skeleton } from '@/components/ui';
 import { useActiveCategories, useCategoryMap } from '@/features/categories/useCategories';
 import type { Category, Product } from '@/types';
-import { getPrimaryProductImage } from '@/utils/product';
+import { getPrimaryProductImage, parseProductAttributes } from '@/utils/product';
 import { ProductCard } from './ProductCard';
 import { useProducts } from './useProducts';
 
@@ -50,40 +51,53 @@ export function HomePage() {
     return counts;
   }, [products]);
 
-  // Hero showcase items
+  // Hero showcase item from live catalog
   const heroPrimaryProduct =
     products.find((p) => p.sku === 'APL-IP16PM-256') ??
     products.find((p) => (p.images?.length ?? 0) > 0) ??
     products[0];
-  const heroSecondaryProduct = products.find((p) => p.sku === 'APL-APP2-USBC');
   const heroPrimaryImg = getPrimaryProductImage(heroPrimaryProduct);
-  const heroSecondaryImg = getPrimaryProductImage(heroSecondaryProduct);
 
-  // 4-Card Bento Category Picks (matching reference mosaic)
-  const iphoneCat = findCategoryBySlugOrName(categories, 'iphone') ?? categories[0];
-  const macCat = findCategoryBySlugOrName(categories, 'mac') ?? categories[1];
-  const audioCat = findCategoryBySlugOrName(categories, 'airpods-audio') ?? categories[2];
-  const accCat = findCategoryBySlugOrName(categories, 'accessoires') ?? categories[3];
+  // Flagship spotlight product (prefer a distinct high-tier device with image)
+  const spotlightProduct = useMemo(() => {
+    const withImages = products.filter(
+      (p) => (p.images?.length ?? 0) > 0 && p.id !== heroPrimaryProduct?.id
+    );
+    if (withImages.length === 0) return heroPrimaryProduct ?? null;
+    return [...withImages].sort((a, b) => b.price - a.price)[0] ?? null;
+  }, [products, heroPrimaryProduct]);
 
-  const bentoIds = new Set(
-    [iphoneCat?.id, macCat?.id, audioCat?.id, accCat?.id].filter(Boolean)
-  );
-  const secondaryCategories = categories.filter((c) => !bentoIds.has(c.id));
-
-  const iphonePreview = getPrimaryProductImage(
-    pickCategoryShowcaseProduct(products, iphoneCat?.id, 'APL-IP16-128')
-  );
-  const macPreview = getPrimaryProductImage(
-    pickCategoryShowcaseProduct(products, macCat?.id, 'APL-MBA13-M3')
-  );
-  const audioPreview = getPrimaryProductImage(
-    pickCategoryShowcaseProduct(products, audioCat?.id, 'APL-APM-USBC')
-  );
-  const accPreview = getPrimaryProductImage(
-    pickCategoryShowcaseProduct(products, accCat?.id, 'APL-MAGSAFE')
+  const spotlightImg = getPrimaryProductImage(spotlightProduct);
+  const spotlightAttrs = useMemo(
+    () => parseProductAttributes(spotlightProduct?.attributes ?? null),
+    [spotlightProduct]
   );
 
-  // Popular right now: curate across diverse categories so the 4-card strip pops visually
+  // 4-Card Architectural Category Showcase
+  const primaryCat = findCategoryBySlugOrName(categories, 'iphone') ?? categories[0];
+  const secondCat = findCategoryBySlugOrName(categories, 'mac') ?? categories[1];
+  const thirdCat = findCategoryBySlugOrName(categories, 'airpods-audio') ?? categories[2];
+  const fourthCat = findCategoryBySlugOrName(categories, 'accessoires') ?? categories[3];
+
+  const featuredCatIds = new Set(
+    [primaryCat?.id, secondCat?.id, thirdCat?.id, fourthCat?.id].filter(Boolean)
+  );
+  const secondaryCategories = categories.filter((c) => !featuredCatIds.has(c.id));
+
+  const primaryPreview = getPrimaryProductImage(
+    pickCategoryShowcaseProduct(products, primaryCat?.id, 'APL-IP16-128')
+  );
+  const secondPreview = getPrimaryProductImage(
+    pickCategoryShowcaseProduct(products, secondCat?.id, 'APL-MBA13-M3')
+  );
+  const thirdPreview = getPrimaryProductImage(
+    pickCategoryShowcaseProduct(products, thirdCat?.id, 'APL-APM-USBC')
+  );
+  const fourthPreview = getPrimaryProductImage(
+    pickCategoryShowcaseProduct(products, fourthCat?.id, 'APL-MAGSAFE')
+  );
+
+  // Popular right now
   const popularProducts = useMemo(() => {
     const preferredSkus = [
       'APL-IP16-128',
@@ -105,7 +119,7 @@ export function HomePage() {
     return picked.slice(0, 4);
   }, [products]);
 
-  // Newest / remaining arrivals (exclude popular ones if we have plenty)
+  // Latest arrivals
   const latestProducts = useMemo(() => {
     const popularIds = new Set(popularProducts.map((p) => p.id));
     const sorted = [...products].sort(
@@ -116,80 +130,96 @@ export function HomePage() {
   }, [products, popularProducts]);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-14 px-4 pt-6 pb-16 sm:px-6 lg:px-8">
-      {/* Hero Vitrine Card */}
-      <section className="relative overflow-hidden rounded-[28px] bg-[#F4F5F7] px-6 py-12 sm:px-12 lg:px-14 lg:py-16">
-        <div className="grid items-center gap-10 lg:grid-cols-12">
+    <div className="mx-auto max-w-7xl space-y-20 px-4 pt-6 pb-24 sm:px-6 lg:px-8">
+      {/* Editorial Hero Stage */}
+      <section className="relative overflow-hidden rounded-[32px] bg-[#F5F5F7] px-6 py-14 sm:px-12 lg:px-16 lg:py-20">
+        <div className="grid items-center gap-12 lg:grid-cols-12">
           <div className="relative z-10 space-y-6 lg:col-span-6">
-            <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-[3.5rem] lg:leading-[1.06]">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#86868B]">
+              Storefront
+            </p>
+            <h1 className="text-[40px] font-semibold leading-[1.06] tracking-[-0.035em] text-[#1D1D1F] sm:text-[52px] lg:text-[60px]">
               Closer to the future.
             </h1>
-            <p className="max-w-md text-base leading-relaxed text-slate-500 sm:text-lg">
-              Apple, Samsung, and everyday digital essentials — with live stock reservation and city-exact delivery.
+            <p className="max-w-md text-[16px] leading-[1.55] text-[#6E6E73] sm:text-[18px]">
+              Curated flagship devices and everyday essentials, with real-time stock reservations and city-exact delivery.
             </p>
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link to="/products">
-                <Button variant="secondary" size="lg" pill>
-                  Browse Catalog
-                </Button>
+            <div className="flex flex-wrap items-center gap-4 pt-2">
+              <Link
+                to="/products"
+                className={buttonStyles({ variant: 'secondary', size: 'lg', pill: true })}
+              >
+                Browse Catalog
               </Link>
-              <Link to="/products?sort=latest">
-                <Button variant="outline" size="lg" pill className="border-slate-300 bg-white">
-                  New Arrivals
-                </Button>
+              <Link
+                to="/products?sort=latest"
+                className="group inline-flex items-center gap-1 px-2 py-2 text-[15px] font-medium text-[#0071E3] transition-colors hover:text-[#0066CC]"
+              >
+                <span>New Arrivals</span>
+                <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
           </div>
 
-          <div className="relative flex min-h-[270px] items-center justify-center lg:col-span-6 lg:min-h-[340px]">
+          <div className="relative flex min-h-[280px] flex-col items-center justify-center lg:col-span-6 lg:min-h-[380px]">
             {productsQuery.isLoading ? (
-              <Skeleton className="h-72 w-full rounded-2xl" />
+              <Skeleton className="h-80 w-full rounded-[28px]" />
             ) : heroPrimaryProduct && heroPrimaryImg ? (
               <Link
                 to={`/products/${heroPrimaryProduct.id}`}
-                className="group relative flex w-full items-center justify-center"
+                className="group relative flex w-full max-w-[440px] flex-col items-center justify-center rounded-[28px] bg-white p-6 shadow-[0_20px_50px_-18px_rgba(0,0,0,0.09)] ring-1 ring-black/[0.04] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_60px_-16px_rgba(0,0,0,0.12)] sm:p-8"
               >
-                {heroSecondaryImg && (
+                <div className="flex h-60 w-full items-center justify-center overflow-hidden rounded-[20px] sm:h-68">
                   <img
-                    src={heroSecondaryImg.image_url}
-                    alt={heroSecondaryProduct?.name ?? 'AirPods Pro'}
-                    className="pointer-events-none absolute -top-2 left-4 hidden h-28 w-28 object-contain mix-blend-multiply opacity-90 transition-transform duration-500 group-hover:-translate-y-1 sm:block lg:left-8 lg:h-36 lg:w-36"
+                    src={heroPrimaryImg.image_url}
+                    alt={heroPrimaryImg.alt_text ?? heroPrimaryProduct.name}
+                    className="h-full w-full scale-110 object-contain transition-transform duration-700 ease-out group-hover:scale-[1.16]"
                   />
-                )}
-                <img
-                  src={heroPrimaryImg.image_url}
-                  alt={heroPrimaryImg.alt_text ?? heroPrimaryProduct.name}
-                  className="max-h-72 w-auto object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105 lg:max-h-88"
-                />
-                <span className="absolute right-0 bottom-1 hidden items-center gap-2 text-xs font-medium text-slate-400 sm:inline-flex">
-                  <span className="h-px w-8 bg-slate-300" />
-                  {heroPrimaryProduct.name}
-                </span>
+                </div>
+                <div className="mt-5 flex w-full items-center justify-between gap-3 border-t border-black/[0.06] pt-4 text-[13px]">
+                  <span className="truncate font-semibold text-[#1D1D1F]">
+                    {heroPrimaryProduct.name}
+                  </span>
+                  <MoneyDisplay
+                    amountInCentimes={heroPrimaryProduct.price}
+                    className="shrink-0 font-semibold text-[#0071E3]"
+                  />
+                </div>
               </Link>
-            ) : null}
+            ) : (
+              <div className="flex h-64 w-64 items-center justify-center rounded-[28px] bg-white/70 text-[#C5C5CA]">
+                <Package className="h-16 w-16 stroke-[1.25]" />
+              </div>
+            )}
           </div>
         </div>
       </section>
 
-      {/* Bento Category Grid ("Find yours") */}
-      <section className="space-y-6">
-        <div className="flex items-end justify-between">
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Find yours
-          </h2>
+      {/* Architectural Category Showcase */}
+      <section className="space-y-7">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#86868B]">
+              Collections
+            </p>
+            <h2 className="mt-1 text-[28px] font-semibold tracking-[-0.025em] text-[#1D1D1F] sm:text-[34px]">
+              Find yours.
+            </h2>
+          </div>
           <Link
             to="/products"
-            className="text-sm font-semibold text-[#2454E8] hover:text-[#1D46C7]"
+            className="group inline-flex items-center gap-1 text-[14px] font-medium text-[#0071E3] transition-colors hover:text-[#0066CC]"
           >
-            All categories &rarr;
+            <span>All categories</span>
+            <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
 
         {categoriesQuery.isLoading ? (
-          <div className="grid gap-4 lg:grid-cols-12">
-            <Skeleton className="h-80 rounded-[24px] lg:col-span-4" />
-            <Skeleton className="h-80 rounded-[24px] lg:col-span-4" />
-            <Skeleton className="h-80 rounded-[24px] lg:col-span-4" />
+          <div className="grid gap-5 lg:grid-cols-12">
+            <Skeleton className="h-[360px] rounded-[28px] lg:col-span-4" />
+            <Skeleton className="h-[360px] rounded-[28px] lg:col-span-4" />
+            <Skeleton className="h-[360px] rounded-[28px] lg:col-span-4" />
           </div>
         ) : categoriesQuery.isError ? (
           <ErrorState
@@ -200,118 +230,136 @@ export function HomePage() {
         ) : categories.length === 0 ? (
           <EmptyState
             title="No active categories"
-            description="Categories created by an administrator will appear here."
+            description="Categories published by an administrator will appear here."
           />
         ) : (
           <>
-            <div className="grid gap-4 lg:grid-cols-12">
-              {/* Featured Cobalt Blue Tall Card */}
-              {iphoneCat && (
+            <div className="grid gap-5 lg:grid-cols-12">
+              {/* Flagship Dark Matte Pro Card */}
+              {primaryCat && (
                 <Link
-                  to={`/products?category=${iphoneCat.id}`}
-                  className="group relative flex min-h-[300px] flex-col justify-between overflow-hidden rounded-[24px] bg-gradient-to-br from-[#2454E8] to-[#3B6AF5] p-6 text-white transition-transform duration-200 hover:-translate-y-0.5 lg:col-span-4 lg:min-h-[340px]"
+                  to={`/products?category=${primaryCat.id}`}
+                  className="group relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[28px] bg-[#1D1D1F] p-7 text-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_48px_-14px_rgba(0,0,0,0.3)] lg:col-span-4 lg:min-h-[380px]"
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="text-lg font-bold">{iphoneCat.name}</h3>
-                      <p className="text-xs text-white/75">
-                        {categoryCounts.get(iphoneCat.id) ?? 0} models
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-white/50">
+                        Featured
+                      </p>
+                      <h3 className="mt-1 text-[22px] font-semibold tracking-[-0.02em] text-white">
+                        {primaryCat.name}
+                      </h3>
+                      <p className="mt-0.5 text-[13px] text-white/60 tabular-nums">
+                        {categoryCounts.get(primaryCat.id) ?? 0} products
                       </p>
                     </div>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#2454E8] transition-transform group-hover:translate-x-0.5">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition-all duration-200 group-hover:bg-white group-hover:text-[#1D1D1F]">
                       <ArrowRight className="h-4 w-4" />
                     </span>
                   </div>
-                  <div className="mt-4 flex flex-1 items-end justify-center overflow-hidden">
-                    {iphonePreview ? (
-                      <img
-                        src={iphonePreview.image_url}
-                        alt={iphoneCat.name}
-                        className="max-h-56 w-auto object-contain drop-shadow-xl transition-transform duration-300 group-hover:scale-105"
-                      />
+
+                  <div className="mt-6 flex flex-1 items-center justify-center overflow-hidden">
+                    {primaryPreview ? (
+                      <div className="flex h-52 w-52 items-center justify-center rounded-[24px] bg-white/[0.96] p-4 shadow-[0_12px_32px_rgba(0,0,0,0.28)] transition-transform duration-500 ease-out group-hover:scale-[1.04]">
+                        <img
+                          src={primaryPreview.image_url}
+                          alt={primaryCat.name}
+                          className="max-h-full max-w-full object-contain mix-blend-multiply"
+                        />
+                      </div>
                     ) : (
-                      <Package className="h-16 w-16 text-white/50" />
+                      <Package className="h-16 w-16 text-white/25 stroke-[1.25]" />
                     )}
                   </div>
                 </Link>
               )}
 
-              {/* Middle Soft-Gray Tall Card */}
-              {macCat && (
+              {/* Second Studio Silver Card */}
+              {secondCat && (
                 <Link
-                  to={`/products?category=${macCat.id}`}
-                  className="group relative flex min-h-[300px] flex-col justify-between overflow-hidden rounded-[24px] bg-[#F4F5F7] p-6 transition-colors duration-200 hover:bg-[#ECEEF2] lg:col-span-4 lg:min-h-[340px]"
+                  to={`/products?category=${secondCat.id}`}
+                  className="group relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[28px] bg-[#F5F5F7] p-7 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#EFEFF2] hover:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.08)] lg:col-span-4 lg:min-h-[380px]"
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="text-lg font-bold text-slate-900">{macCat.name}</h3>
-                      <p className="text-xs text-slate-500">
-                        {categoryCounts.get(macCat.id) ?? 0} models
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#86868B]">
+                        Collection
+                      </p>
+                      <h3 className="mt-1 text-[22px] font-semibold tracking-[-0.02em] text-[#1D1D1F]">
+                        {secondCat.name}
+                      </h3>
+                      <p className="mt-0.5 text-[13px] text-[#6E6E73] tabular-nums">
+                        {categoryCounts.get(secondCat.id) ?? 0} products
                       </p>
                     </div>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-slate-900 shadow-xs transition-transform group-hover:translate-x-0.5">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#1D1D1F] shadow-[0_1px_4px_rgba(0,0,0,0.08)] transition-all duration-200 group-hover:bg-[#0071E3] group-hover:text-white">
                       <ArrowRight className="h-4 w-4" />
                     </span>
                   </div>
-                  <div className="mt-4 flex flex-1 items-center justify-center overflow-hidden">
-                    {macPreview ? (
+
+                  <div className="mt-6 flex flex-1 items-center justify-center overflow-hidden">
+                    {secondPreview ? (
                       <img
-                        src={macPreview.image_url}
-                        alt={macCat.name}
-                        className="max-h-52 w-auto object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+                        src={secondPreview.image_url}
+                        alt={secondCat.name}
+                        className="max-h-56 w-auto object-contain mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.05]"
                       />
                     ) : (
-                      <Package className="h-16 w-16 text-slate-300" />
+                      <Package className="h-16 w-16 text-[#C5C5CA] stroke-[1.25]" />
                     )}
                   </div>
                 </Link>
               )}
 
-              {/* Right Stacked 2 Cards */}
-              <div className="grid gap-4 lg:col-span-4">
-                {audioCat && (
+              {/* Right Stacked Studio Cards */}
+              <div className="grid gap-5 lg:col-span-4">
+                {thirdCat && (
                   <Link
-                    to={`/products?category=${audioCat.id}`}
-                    className="group flex items-center justify-between gap-4 overflow-hidden rounded-[24px] bg-[#F4F5F7] p-6 transition-colors duration-200 hover:bg-[#ECEEF2]"
+                    to={`/products?category=${thirdCat.id}`}
+                    className="group flex items-center justify-between gap-4 overflow-hidden rounded-[28px] bg-[#F5F5F7] p-7 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#EFEFF2] hover:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.08)]"
                   >
-                    <div className="space-y-1">
-                      <h3 className="text-base font-bold text-slate-900">{audioCat.name}</h3>
-                      <p className="text-xs text-slate-500">
-                        {categoryCounts.get(audioCat.id) ?? 0} items
+                    <div className="space-y-1.5">
+                      <h3 className="text-[19px] font-semibold tracking-[-0.02em] text-[#1D1D1F]">
+                        {thirdCat.name}
+                      </h3>
+                      <p className="text-[13px] text-[#6E6E73] tabular-nums">
+                        {categoryCounts.get(thirdCat.id) ?? 0} items
                       </p>
-                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white text-slate-900 shadow-xs transition-transform group-hover:translate-x-0.5 mt-2">
+                      <span className="mt-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#1D1D1F] shadow-[0_1px_4px_rgba(0,0,0,0.08)] transition-all duration-200 group-hover:bg-[#0071E3] group-hover:text-white">
                         <ArrowRight className="h-3.5 w-3.5" />
                       </span>
                     </div>
-                    {audioPreview && (
+                    {thirdPreview && (
                       <img
-                        src={audioPreview.image_url}
-                        alt={audioCat.name}
-                        className="h-28 w-28 shrink-0 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+                        src={thirdPreview.image_url}
+                        alt={thirdCat.name}
+                        className="h-28 w-28 shrink-0 object-contain mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.06]"
                       />
                     )}
                   </Link>
                 )}
 
-                {accCat && (
+                {fourthCat && (
                   <Link
-                    to={`/products?category=${accCat.id}`}
-                    className="group flex items-center justify-between gap-4 overflow-hidden rounded-[24px] bg-[#F4F5F7] p-6 transition-colors duration-200 hover:bg-[#ECEEF2]"
+                    to={`/products?category=${fourthCat.id}`}
+                    className="group flex items-center justify-between gap-4 overflow-hidden rounded-[28px] bg-[#F5F5F7] p-7 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#EFEFF2] hover:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.08)]"
                   >
-                    <div className="space-y-1">
-                      <h3 className="text-base font-bold text-slate-900">{accCat.name}</h3>
-                      <p className="text-xs text-slate-500">
-                        {categoryCounts.get(accCat.id) ?? 0} items
+                    <div className="space-y-1.5">
+                      <h3 className="text-[19px] font-semibold tracking-[-0.02em] text-[#1D1D1F]">
+                        {fourthCat.name}
+                      </h3>
+                      <p className="text-[13px] text-[#6E6E73] tabular-nums">
+                        {categoryCounts.get(fourthCat.id) ?? 0} items
                       </p>
-                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white text-slate-900 shadow-xs transition-transform group-hover:translate-x-0.5 mt-2">
+                      <span className="mt-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#1D1D1F] shadow-[0_1px_4px_rgba(0,0,0,0.08)] transition-all duration-200 group-hover:bg-[#0071E3] group-hover:text-white">
                         <ArrowRight className="h-3.5 w-3.5" />
                       </span>
                     </div>
-                    {accPreview && (
+                    {fourthPreview && (
                       <img
-                        src={accPreview.image_url}
-                        alt={accCat.name}
-                        className="h-28 w-28 shrink-0 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+                        src={fourthPreview.image_url}
+                        alt={fourthCat.name}
+                        className="h-28 w-28 shrink-0 object-contain mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.06]"
                       />
                     )}
                   </Link>
@@ -319,9 +367,9 @@ export function HomePage() {
               </div>
             </div>
 
-            {/* Remaining active categories (iPad, Apple Watch, Samsung, etc.) */}
+            {/* Secondary Categories Strip */}
             {secondaryCategories.length > 0 && (
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {secondaryCategories.map((cat) => {
                   const preview = getPrimaryProductImage(
                     pickCategoryShowcaseProduct(products, cat.id)
@@ -330,26 +378,26 @@ export function HomePage() {
                     <Link
                       key={cat.id}
                       to={`/products?category=${cat.id}`}
-                      className="group flex items-center justify-between gap-3 rounded-2xl bg-[#F4F5F7] px-5 py-4 transition-colors hover:bg-[#ECEEF2]"
+                      className="group flex items-center justify-between gap-4 rounded-[20px] bg-[#F5F5F7] px-5 py-4 transition-all duration-200 hover:bg-[#EFEFF2]"
                     >
                       <div className="min-w-0">
-                        <h3 className="truncate font-semibold text-slate-900 group-hover:text-[#2454E8]">
+                        <h3 className="truncate text-[15px] font-semibold text-[#1D1D1F] transition-colors group-hover:text-[#0071E3]">
                           {cat.name}
                         </h3>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-[12px] text-[#6E6E73] tabular-nums">
                           {categoryCounts.get(cat.id) ?? 0} products
                         </p>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-3">
                         {preview && (
                           <img
                             src={preview.image_url}
                             alt={cat.name}
-                            className="h-12 w-12 object-contain mix-blend-multiply"
+                            className="h-12 w-12 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
                           />
                         )}
-                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-slate-700 shadow-xs">
-                          <ArrowRight className="h-3.5 w-3.5" />
+                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#6E6E73] shadow-[0_1px_3px_rgba(0,0,0,0.06)] transition-colors group-hover:text-[#1D1D1F]">
+                          <ChevronRight className="h-3.5 w-3.5" />
                         </span>
                       </div>
                     </Link>
@@ -362,16 +410,22 @@ export function HomePage() {
       </section>
 
       {/* Popular Right Now */}
-      <section className="space-y-6">
-        <div className="flex items-end justify-between">
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Popular right now
-          </h2>
+      <section className="space-y-7">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#86868B]">
+              Curated Picks
+            </p>
+            <h2 className="mt-1 text-[28px] font-semibold tracking-[-0.025em] text-[#1D1D1F] sm:text-[34px]">
+              Popular right now.
+            </h2>
+          </div>
           <Link
             to="/products"
-            className="text-sm font-semibold text-[#2454E8] hover:text-[#1D46C7]"
+            className="group inline-flex items-center gap-1 text-[14px] font-medium text-[#0071E3] transition-colors hover:text-[#0066CC]"
           >
-            View all &rarr;
+            <span>View all</span>
+            <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
 
@@ -405,23 +459,85 @@ export function HomePage() {
         )}
       </section>
 
-      {/* Latest Arrivals & Accessories */}
-      {latestProducts.length > 0 && (
-        <section className="space-y-6">
-          <div className="flex items-end justify-between">
-            <div>
-              <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                Latest arrivals
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Fresh additions across iPad, Mac, Samsung, and MagSafe accessories.
+      {/* Live Flagship Spotlight Band */}
+      {spotlightProduct && spotlightImg && (
+        <section className="overflow-hidden rounded-[32px] bg-[#1D1D1F] px-6 py-12 text-white sm:px-12 lg:px-16 lg:py-16">
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            <div className="space-y-5 lg:col-span-6">
+              <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/50">
+                {categoryMap.get(spotlightProduct.category_id)?.name ?? 'Spotlight'}
               </p>
+              <h2 className="text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] text-white sm:text-[42px]">
+                {spotlightProduct.name}
+              </h2>
+              {spotlightProduct.description && (
+                <p className="max-w-md text-[15px] leading-relaxed text-white/70">
+                  {spotlightProduct.description}
+                </p>
+              )}
+              {spotlightAttrs && Object.keys(spotlightAttrs).length > 0 && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {Object.entries(spotlightAttrs)
+                    .slice(0, 4)
+                    .map(([key, value]) => (
+                      <span
+                        key={key}
+                        className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[12px] text-white/85"
+                      >
+                        <span className="capitalize text-white/50">{key.replace(/_/g, ' ')}:</span>{' '}
+                        {String(value)}
+                      </span>
+                    ))}
+                </div>
+              )}
+              <div className="flex flex-wrap items-center gap-4 pt-3">
+                <Link
+                  to={`/products/${spotlightProduct.id}`}
+                  className={buttonStyles({ variant: 'secondary', size: 'lg', pill: true })}
+                >
+                  View Details
+                </Link>
+                <MoneyDisplay
+                  amountInCentimes={spotlightProduct.price}
+                  className="text-[18px] font-semibold text-white/90"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-center lg:col-span-6">
+              <Link
+                to={`/products/${spotlightProduct.id}`}
+                className="group flex h-72 w-full max-w-md items-center justify-center rounded-[28px] bg-white p-8 transition-transform duration-500 ease-out hover:scale-[1.02]"
+              >
+                <img
+                  src={spotlightImg.image_url}
+                  alt={spotlightImg.alt_text ?? spotlightProduct.name}
+                  className="max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105"
+                />
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Latest Arrivals */}
+      {latestProducts.length > 0 && (
+        <section className="space-y-7">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#86868B]">
+                Just Added
+              </p>
+              <h2 className="mt-1 text-[28px] font-semibold tracking-[-0.025em] text-[#1D1D1F] sm:text-[34px]">
+                Latest arrivals.
+              </h2>
             </div>
             <Link
               to="/products?sort=latest"
-              className="text-sm font-semibold text-[#2454E8] hover:text-[#1D46C7]"
+              className="group inline-flex items-center gap-1 text-[14px] font-medium text-[#0071E3] transition-colors hover:text-[#0066CC]"
             >
-              See catalog ({products.length}) &rarr;
+              <span>Explore all ({products.length})</span>
+              <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
           </div>
 
@@ -437,66 +553,79 @@ export function HomePage() {
         </section>
       )}
 
-      {/* Service & Trust Banner (Matching Reference Bottom Card) */}
-      <section className="rounded-[28px] bg-[#F4F5F7] p-7 sm:p-10">
-        <div className="flex flex-col justify-between gap-6 border-b border-slate-200/80 pb-8 md:flex-row md:items-center">
-          <h2 className="max-w-lg text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Great tech. Calm &amp; effortless shopping.
-          </h2>
-          <Link to="/products">
-            <Button variant="secondary" size="lg" pill>
-              Explore Full Catalog
-            </Button>
+      {/* Apple-style Trust & Service Strip */}
+      <section className="rounded-[32px] bg-[#F5F5F7] p-8 sm:p-12">
+        <div className="flex flex-col justify-between gap-6 border-b border-black/[0.07] pb-8 md:flex-row md:items-end">
+          <div>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#86868B]">
+              The Store Difference
+            </p>
+            <h2 className="mt-1.5 max-w-xl text-[26px] font-semibold tracking-[-0.025em] text-[#1D1D1F] sm:text-[32px]">
+              Calm, transparent, and effortless shopping.
+            </h2>
+          </div>
+          <Link
+            to="/products"
+            className={buttonStyles({ variant: 'primary', size: 'md', pill: true })}
+          >
+            Explore Full Catalog
           </Link>
         </div>
 
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="flex items-start gap-3.5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-300 bg-white text-[#2454E8]">
+          <div className="space-y-3 rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F5F5F7] text-[#1D1D1F]">
               <ShieldCheck className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-sm font-semibold text-slate-900">Verified stock locks</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
-                Inventory is reserved atomically for 30 minutes at order placement.
+              <p className="text-[15px] font-semibold text-[#1D1D1F]">Verified Stock Locks</p>
+              <p className="mt-1 text-[13px] leading-relaxed text-[#6E6E73]">
+                Inventory is reserved atomically for 30 minutes the moment you place an order.
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-3.5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-300 bg-white text-[#2454E8]">
+          <div className="space-y-3 rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F5F5F7] text-[#1D1D1F]">
               <Truck className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-sm font-semibold text-slate-900">City-matched shipping</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
-                Address cities load directly from active delivery zones across Morocco.
+              <p className="text-[15px] font-semibold text-[#1D1D1F]">City-Exact Shipping</p>
+              <p className="mt-1 text-[13px] leading-relaxed text-[#6E6E73]">
+                Delivery rates match your destination city transparently before you pay.
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-3.5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-300 bg-white text-[#2454E8]">
-              <SlidersHorizontal className="h-5 w-5" />
+          <div className="space-y-3 rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F5F5F7] text-[#1D1D1F]">
+              <CreditCard className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-sm font-semibold text-slate-900">Stripe Checkout</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
-                Idempotent session creation with webhook-verified order confirmation.
+              <p className="text-[15px] font-semibold text-[#1D1D1F]">Stripe Checkout</p>
+              <p className="mt-1 text-[13px] leading-relaxed text-[#6E6E73]">
+                Idempotent payment sessions with webhook-verified confirmation.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center justify-between rounded-2xl bg-white px-4 py-3 shadow-xs">
-            <div>
-              <p className="text-xs font-semibold text-slate-900">Need order tracking?</p>
-              <Link to="/account/orders" className="text-xs font-medium text-[#2454E8] hover:underline">
-                View my orders &rarr;
-              </Link>
-            </div>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2454E8]/10 text-[#2454E8]">
-              <Headphones className="h-4 w-4" />
+          <div className="space-y-3 rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EFF6FF] text-[#0071E3]">
+              <Headphones className="h-5 w-5" />
             </span>
+            <div>
+              <p className="text-[15px] font-semibold text-[#1D1D1F]">Track Every Order</p>
+              <p className="mt-1 text-[13px] leading-relaxed text-[#6E6E73]">
+                Follow live payment confirmation and delivery status.{' '}
+                <Link
+                  to="/account/orders"
+                  className="inline-flex items-center gap-0.5 font-medium text-[#0071E3] hover:underline"
+                >
+                  <span>View orders</span>
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </Link>
+              </p>
+            </div>
           </div>
         </div>
       </section>
