@@ -8,6 +8,7 @@ use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\Cart;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Hash;
 use Str;
 
@@ -28,6 +29,7 @@ class AuthController extends Controller
             'password' => $password,
             'role' => 'customer',
         ]);
+        event(new Registered($user));
         $token = $user->createToken('access-token')->plainTextToken;
         
         // Merge cart logic

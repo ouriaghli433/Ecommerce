@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Address\AddressController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Cart\CartController;
 use App\Http\Controllers\Category\CategoryController;
 use App\Http\Controllers\Checkout\CheckoutController;
@@ -37,6 +38,10 @@ use Illuminate\Support\Facades\Route;
     Route::get('/shipping-cities', [ShippingPriceController::class, 'cities']);
     // Paiment
     Route::post('/stripe/webhook', [PaymentController::class,'handleWebhook',]);
+    // Email verification
+    Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+        ->middleware('signed')
+        ->name('verification.verify');
 
 // Authenticated
 Route::middleware('auth:sanctum')->group(function () {
@@ -46,6 +51,10 @@ Route::middleware('auth:sanctum')->group(function () {
     // Orders
     Route::get('/orders', [OrderController::class, 'index']);
     Route::get('/orders/{order}', [OrderController::class, 'show']);
+    // Email verification resend
+    Route::post('/email/verification-notification', [EmailVerificationController::class,'resend',])
+        ->middleware('throttle:6,1')
+        ->name('verification.send');
 });
 
 // Authenticated:Admin
@@ -83,11 +92,14 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
 
 // Authenticated:User
 Route::middleware(['auth:sanctum', 'role:customer'])->group(function () {
-    // Checkout
-    Route::post('/checkout-preview', [CheckoutController::class, 'preview']);
-    Route::post('/checkout-place-order', [CheckoutController::class, 'placeOrder']);
-    // Paiment 
-    Route::post('/payments/checkout', [PaymentController::class,'createCheckoutSession',]);
+    // Checkout - verified customers only
+    Route::middleware('verified')->group(function () {
+        Route::post('/checkout-preview', [CheckoutController::class, 'preview']);
+        Route::post('/checkout-place-order', [CheckoutController::class, 'placeOrder']);
+
+        // Payment
+        Route::post('/payments/checkout', [PaymentController::class, 'createCheckoutSession']);
+    });
     // Addresses
     Route::apiResource('addresses', AddressController::class);
     
