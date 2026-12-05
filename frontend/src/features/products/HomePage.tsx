@@ -25,14 +25,17 @@ import { ProductCard } from './ProductCard';
 import { useProducts } from './useProducts';
 
 const featuredProductSkus = [
+  'UNO-IP18PROMAX',
+  'UNO-MBA13-M5',
+  'UNO-IPAD-A16-2025',
+  'UNO-AWS12-GPS',
+  'UNO-AIRPODS-5',
+  'APL-IP16PM-256',
+  'SAM-S25U-256',
   'VER-IP17PM',
   'VER-IP17PRO',
   'VER-IP17',
-  'VER-IP18PRO',
   'VER-MACNEO',
-  'VER-MBA13M5',
-  'VER-AIRPODS5',
-  'VER-AIRPODSPRO3',
 ] as const;
 
 function findCategoryBySlugOrName(categories: Category[], slug: string): Category | undefined {
@@ -72,6 +75,10 @@ export function HomePage() {
 
   // Hero showcase item from live catalog
   const heroPrimaryProduct =
+    products.find((p) => p.sku === 'UNO-IP17PRO-ORANGE') ??
+    products.find((p) => p.sku === 'UNO-IP17') ??
+    products.find((p) => p.sku === 'UNO-IP18PROMAX') ??
+    products.find((p) => p.sku === 'UNO-MBA15-M5') ??
     products.find((p) => p.sku === 'VER-IP17PRO') ??
     products.find((p) => (p.images?.length ?? 0) > 0) ??
     products[0];
@@ -106,24 +113,30 @@ export function HomePage() {
   const primaryShowcaseProduct = pickCategoryShowcaseProduct(
     products,
     primaryCat?.id,
-    'APL-IP16-128'
+    'UNO-IP18PROMAX'
   );
   const primaryPreview = getPrimaryProductImage(primaryShowcaseProduct);
   const secondPreview = getPrimaryProductImage(
-    pickCategoryShowcaseProduct(products, secondCat?.id, 'APL-MBA13-M3')
+    pickCategoryShowcaseProduct(products, secondCat?.id, 'UNO-MBA13-M5')
   );
   const thirdPreview = getPrimaryProductImage(
-    pickCategoryShowcaseProduct(products, thirdCat?.id, 'APL-APM-USBC')
+    pickCategoryShowcaseProduct(products, thirdCat?.id, 'UNO-AIRPODS-5')
   );
   const fourthPreview = getPrimaryProductImage(
-    pickCategoryShowcaseProduct(products, fourthCat?.id, 'APL-MAGSAFE')
+    pickCategoryShowcaseProduct(products, fourthCat?.id, 'APL-CHRG-20W')
   );
 
   const featuredProducts = useMemo(() => {
     const productsBySku = new Map(products.map((product) => [product.sku, product]));
-    return featuredProductSkus
+    const selected = featuredProductSkus
       .map((sku) => productsBySku.get(sku))
       .filter((product): product is Product => product !== undefined);
+    return selected.length > 0
+      ? selected
+      : [...products]
+          .filter((product) => (product.images?.length ?? 0) > 0)
+          .sort((a, b) => b.price - a.price)
+          .slice(0, 8);
   }, [products]);
 
   // Latest arrivals
@@ -139,28 +152,29 @@ export function HomePage() {
   return (
     <div className="mx-auto max-w-7xl space-y-20 px-4 pt-6 pb-24 sm:px-6 lg:px-8">
       {/* Editorial Hero Stage */}
-      <section className="relative overflow-hidden rounded-[32px] bg-[#F5F5F7] px-6 py-14 sm:px-12 lg:px-16 lg:py-20">
+      <section className="relative overflow-hidden rounded-[32px] bg-[#111113] px-6 py-14 text-white sm:px-12 lg:px-16 lg:py-20">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_78%_35%,rgba(75,99,255,0.3),transparent_26%),radial-gradient(circle_at_18%_92%,rgba(232,134,67,0.18),transparent_28%)]" />
         <div className="grid items-center gap-12 lg:grid-cols-12">
           <div className="relative z-10 space-y-6 lg:col-span-6">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#86868B]">
-              Storefront
+            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/50">
+              The edit / 2026
             </p>
-            <h1 className="text-[40px] font-semibold leading-[1.06] tracking-[-0.035em] text-[#1D1D1F] sm:text-[52px] lg:text-[60px]">
-              Closer to the future.
+            <h1 className="max-w-xl text-[42px] font-semibold leading-[1.02] tracking-[-0.045em] text-white sm:text-[56px] lg:text-[68px]">
+              Technology, chosen well.
             </h1>
-            <p className="max-w-md text-[16px] leading-[1.55] text-[#6E6E73] sm:text-[18px]">
-              Curated flagship devices and everyday essentials, with real-time stock reservations and city-exact delivery.
+            <p className="max-w-md text-[16px] leading-[1.6] text-white/65 sm:text-[18px]">
+              A considered collection of devices selected for performance, longevity, and delight.
             </p>
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <Link
                 to="/products"
-                className={buttonStyles({ variant: 'secondary', size: 'lg', pill: true })}
+                className="inline-flex items-center justify-center rounded-full bg-white px-5 py-3 text-[15px] font-semibold text-[#111113] transition-transform duration-200 hover:-translate-y-0.5 hover:bg-white/90"
               >
                 Browse Catalog
               </Link>
               <Link
                 to="/products?sort=latest"
-                className="group inline-flex items-center gap-1 px-2 py-2 text-[15px] font-medium text-[#0071E3] transition-colors hover:text-[#0066CC]"
+                className="group inline-flex items-center gap-1 px-2 py-2 text-[15px] font-medium text-white/80 transition-colors hover:text-white"
               >
                 <span>New Arrivals</span>
                 <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -174,7 +188,7 @@ export function HomePage() {
             ) : heroPrimaryProduct && heroPrimaryImg ? (
               <Link
                 to={`/products/${heroPrimaryProduct.id}`}
-                className="group relative flex w-full max-w-[500px] items-center justify-center rounded-[28px] bg-white p-4 shadow-[0_20px_50px_-18px_rgba(0,0,0,0.09)] ring-1 ring-black/[0.04] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_60px_-16px_rgba(0,0,0,0.12)] sm:p-5"
+                className="group relative flex w-full max-w-[500px] items-center justify-center rounded-[28px] bg-white/[0.97] p-4 shadow-[0_28px_70px_-24px_rgba(0,0,0,0.75)] ring-1 ring-white/15 transition-all duration-300 hover:-translate-y-1 sm:p-5"
               >
                 <div className="flex h-[330px] w-full items-center justify-center overflow-hidden rounded-[20px] sm:h-[400px]">
                   <img
@@ -189,7 +203,7 @@ export function HomePage() {
                 </div>
               </Link>
             ) : (
-              <div className="flex h-64 w-64 items-center justify-center rounded-[28px] bg-white/70 text-[#C5C5CA]">
+              <div className="flex h-64 w-64 items-center justify-center rounded-[28px] bg-white/10 text-white/35">
                 <Package className="h-16 w-16 stroke-[1.25]" />
               </div>
             )}

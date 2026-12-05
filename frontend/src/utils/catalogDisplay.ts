@@ -72,7 +72,7 @@ const productDescriptions: Record<string, string> = {
   'APL-APP2-USBC': 'Active Noise Cancellation, Adaptive Audio, and the H2 chip create an immersive listening experience. The USB-C MagSafe case adds convenient charging and IP54 resistance.',
   'APL-APM-USBC': 'A high-fidelity over-ear design brings Active Noise Cancellation and personalized Spatial Audio together for a deeply immersive listening experience.',
   'SAM-S25U-256': 'A titanium frame, built-in S Pen, Snapdragon 8 Elite processor, and 200MP main camera make Galaxy S25 Ultra a powerful tool for creating and getting things done.',
-  'APL-MK-TID': 'A wireless Apple keyboard with a numeric keypad, Touch ID, and a braided USB-C cable—designed for a clean, comfortable desktop setup.',
+  'APL-MK-TID': 'A wireless Apple keyboard with a numeric keypad, Touch ID, and a braided USB-C cable, designed for a clean, comfortable desktop setup.',
   'APL-CHRG-20W': 'A compact 20W USB-C power adapter for fast charging compatible iPhone, iPad, and AirPods devices.',
   'APL-MAGSAFE': 'Fast wireless charging up to 25W pairs with precise magnetic alignment for a simple, reliable charging experience with compatible iPhone and AirPods.',
   'APL-MMOUSE': 'A rechargeable wireless mouse with a Multi-Touch surface, bringing smooth gesture control to Mac and iPad.',
