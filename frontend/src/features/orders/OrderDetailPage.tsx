@@ -11,6 +11,7 @@ import { useStripeCheckout } from '@/features/payments/useStripeCheckout';
 import { getUserRole, useAuthStore } from '@/store/authStore';
 import type { OrderStatus } from '@/types';
 import { cn } from '@/utils/cn';
+import { getProductTitle } from '@/utils/catalogDisplay';
 import { formatDateTime } from '@/utils/format';
 import { useOrder } from './useOrders';
 
@@ -157,7 +158,9 @@ export function OrderDetailPage() {
                       to={`/products/${line.product_id}`}
                       className="text-[15px] font-semibold text-[#1D1D1F] transition-colors hover:text-[#0071E3]"
                     >
-                      {line.product?.name ?? `Product ${line.product_id.slice(0, 8)}`}
+                      {line.product
+                        ? getProductTitle(line.product)
+                        : `Product ${line.product_id.slice(0, 8)}`}
                     </Link>
                     <p className="mt-0.5 text-[13px] text-[#6E6E73]">
                       Qty {line.quantity} &times;{' '}

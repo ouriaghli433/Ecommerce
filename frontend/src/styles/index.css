@@ -61,6 +61,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+.fold-product-image {
+  -webkit-mask-image: radial-gradient(ellipse 84% 82% at center, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 84% 82% at center, #000 62%, transparent 100%);
+}
+
 /* Guarantee clean native select rendering across Chromium/WebKit/Gecko */
 select.apple-select {
   -webkit-appearance: none !important;

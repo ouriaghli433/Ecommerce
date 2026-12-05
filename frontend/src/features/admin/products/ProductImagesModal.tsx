@@ -7,6 +7,7 @@ import { ErrorState } from '@/components/common';
 import { Alert, Badge, Button, ConfirmDialog, Input, Modal, Skeleton } from '@/components/ui';
 import { applyLaravelFieldErrors, parseApiError } from '@/services/http/errorParser';
 import type { Product, ProductImage } from '@/types';
+import { getProductTitle } from '@/utils/catalogDisplay';
 import {
   useAddProductImage,
   useDeleteProductImage,
@@ -105,7 +106,7 @@ export function ProductImagesModal({ product, onClose }: ProductImagesModalProps
         isOpen={Boolean(product)}
         onClose={onClose}
         size="lg"
-        title={product?.name ? `Product Images: ${product.name}` : 'Product Images'}
+        title={product ? `Product Images: ${getProductTitle(product)}` : 'Product Images'}
         description="Attach external image URLs, set display order, and choose the primary showcase image."
       >
         <div className="space-y-6">
@@ -208,7 +209,7 @@ export function ProductImagesModal({ product, onClose }: ProductImagesModalProps
                   <div className="relative flex aspect-[4/3] items-center justify-center bg-[#F5F5F7] p-4">
                     <img
                       src={img.image_url}
-                      alt={img.alt_text ?? product?.name ?? 'Product image'}
+                      alt={product ? getProductTitle(product) : 'Product image'}
                       className="max-h-full max-w-full object-contain mix-blend-multiply"
                     />
                     {img.is_primary && (

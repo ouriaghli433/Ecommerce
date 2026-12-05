@@ -6,6 +6,7 @@ import { useAddToCart } from '@/features/cart/useCart';
 import type { Category, Product } from '@/types';
 import { cn } from '@/utils/cn';
 import { getPrimaryProductImage } from '@/utils/product';
+import { getCategoryLabel, getProductTitle } from '@/utils/catalogDisplay';
 
 interface ProductCardProps {
   product: Product;
@@ -37,14 +38,14 @@ export function ProductCard({ product, category }: ProductCardProps) {
       <div className="space-y-1">
         {category && (
           <p className="text-[11px] font-medium tracking-[0.02em] text-[#86868B]">
-            {category.name}
+            {getCategoryLabel(category)}
           </p>
         )}
         <Link
           to={`/products/${product.id}`}
           className="line-clamp-2 block text-[16px] font-semibold leading-[1.3] tracking-[-0.015em] text-[#1D1D1F] transition-colors group-hover:text-[#0071E3]"
         >
-          {product.name}
+          {getProductTitle(product)}
         </Link>
       </div>
 
@@ -56,9 +57,15 @@ export function ProductCard({ product, category }: ProductCardProps) {
         {primaryImage ? (
           <img
             src={primaryImage.image_url}
-            alt={primaryImage.alt_text ?? product.name}
+            alt={getProductTitle(product)}
             loading="lazy"
-            className="max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.05]"
+            className={cn(
+              'max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.05]',
+              ['APL-IP16PM-256', 'APL-IP16-128'].includes(product.sku) &&
+                'scale-[1.8] group-hover:scale-[1.9]',
+              product.sku === 'SAM-ZFOLD6-256' &&
+                'fold-product-image scale-[1.22] group-hover:scale-[1.3]'
+            )}
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-[#C5C5CA]">
@@ -77,7 +84,7 @@ export function ProductCard({ product, category }: ProductCardProps) {
         <button
           type="button"
           disabled={isAdding}
-          aria-label={`Add ${product.name} to cart`}
+          aria-label={`Add ${getProductTitle(product)} to cart`}
           title="Add to bag"
           onClick={handleQuickAdd}
           className={cn(
