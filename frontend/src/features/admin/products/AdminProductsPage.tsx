@@ -22,6 +22,7 @@ import { useCategories, useCategoryMap } from '@/features/categories/useCategori
 import { useProducts } from '@/features/products/useProducts';
 import { parseApiError } from '@/services/http/errorParser';
 import type { Product } from '@/types';
+import { getCategoryLabel, getProductTitle } from '@/utils/catalogDisplay';
 import { getPrimaryProductImage } from '@/utils/product';
 import { useAdminInventory, useArchiveProduct } from '../useAdminQueries';
 import { ProductFormModal } from './ProductFormModal';
@@ -195,6 +196,7 @@ export function AdminProductsPage() {
               {paginated.map((product) => {
                 const img = getPrimaryProductImage(product);
                 const cat = categoryMap.get(product.category_id);
+                const productTitle = getProductTitle(product);
                 const available = product.inventory
                   ? product.inventory.on_hand - product.inventory.reserved
                   : null;
@@ -206,7 +208,7 @@ export function AdminProductsPage() {
                           {img ? (
                             <img
                               src={img.image_url}
-                              alt={product.name}
+                              alt={productTitle}
                               className="max-h-full max-w-full object-contain mix-blend-multiply"
                             />
                           ) : (
@@ -214,7 +216,7 @@ export function AdminProductsPage() {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className="truncate font-semibold text-[#1D1D1F]">{product.name}</p>
+                          <p className="truncate font-semibold text-[#1D1D1F]">{productTitle}</p>
                           <p className="truncate text-[12px] text-[#86868B]">{product.slug}</p>
                         </div>
                       </div>
@@ -222,7 +224,9 @@ export function AdminProductsPage() {
                     <TableCell className="font-mono text-[12px] text-[#6E6E73]">
                       {product.sku}
                     </TableCell>
-                    <TableCell className="text-[#424245]">{cat?.name ?? '-'}</TableCell>
+                    <TableCell className="text-[#424245]">
+                      {cat ? getCategoryLabel(cat) : '-'}
+                    </TableCell>
                     <TableCell className="font-semibold text-[#1D1D1F]">
                       <MoneyDisplay amountInCentimes={product.price} />
                     </TableCell>
@@ -248,7 +252,7 @@ export function AdminProductsPage() {
                           size="sm"
                           pill
                           title="Manage Images"
-                          aria-label={`Manage images for ${product.name}`}
+                          aria-label={`Manage images for ${productTitle}`}
                           onClick={() => setImagesProduct(product)}
                         >
                           <ImageIcon className="h-4 w-4 text-[#6E6E73]" />
@@ -258,7 +262,7 @@ export function AdminProductsPage() {
                           size="sm"
                           pill
                           title="Edit Product"
-                          aria-label={`Edit ${product.name}`}
+                          aria-label={`Edit ${productTitle}`}
                           onClick={() => {
                             setEditingProduct(product);
                             setFormOpen(true);
@@ -272,7 +276,7 @@ export function AdminProductsPage() {
                             size="sm"
                             pill
                             title="Archive Product"
-                            aria-label={`Archive ${product.name}`}
+                            aria-label={`Archive ${productTitle}`}
                             className="text-[#B25000] hover:bg-[#FFF6E6] hover:text-[#B25000]"
                             onClick={() => setArchivingProduct(product)}
                           >

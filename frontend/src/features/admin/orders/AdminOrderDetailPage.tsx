@@ -32,6 +32,7 @@ import type {
 } from '@/types';
 import { cn } from '@/utils/cn';
 import { formatDateTime } from '@/utils/format';
+import { getProductTitle } from '@/utils/catalogDisplay';
 import { useCreateRefund, useUpdateOrderStatus } from '../useAdminQueries';
 
 const nextAllowedStatus: Partial<Record<OrderStatus, AdminUpdatableOrderStatus>> = {
@@ -186,7 +187,7 @@ export function AdminOrderDetailPage() {
                 <div key={line.id} className="flex items-center justify-between py-4 text-[14px]">
                   <div>
                     <p className="font-semibold text-[#1D1D1F]">
-                      {line.product?.name ?? line.product_id}
+                      {line.product ? getProductTitle(line.product) : line.product_id}
                     </p>
                     <p className="mt-0.5 text-[12px] text-[#6E6E73]">
                       SKU: {line.product?.sku ?? '-'} &middot; Qty {line.quantity} &times;{' '}

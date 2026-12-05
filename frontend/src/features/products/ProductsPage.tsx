@@ -5,6 +5,7 @@ import { ErrorState, PageHeader } from '@/components/common';
 import { Button, EmptyState, Input, Pagination, ProductCardSkeleton, Select } from '@/components/ui';
 import { useActiveCategories, useCategoryMap } from '@/features/categories/useCategories';
 import { cn } from '@/utils/cn';
+import { getCategoryLabel } from '@/utils/catalogDisplay';
 import { ProductCard } from './ProductCard';
 import { useProducts } from './useProducts';
 
@@ -79,7 +80,9 @@ export function ProductsPage() {
     return filteredAndSorted.slice(start, start + PAGE_SIZE);
   }, [filteredAndSorted, safePage]);
 
-  const activeCategoryName = selectedCategory ? categoryMap.get(selectedCategory)?.name : null;
+  const activeCategoryName = selectedCategory
+    ? getCategoryLabel(categoryMap.get(selectedCategory))
+    : null;
   const hasActiveFilters = Boolean(queryText || selectedCategory || sortBy !== 'latest');
 
   return (
@@ -136,7 +139,7 @@ export function ProductsPage() {
                       : 'text-[#424245] hover:bg-white hover:text-[#1D1D1F]'
                   )}
                 >
-                  {category.name}
+                  {getCategoryLabel(category)}
                 </button>
               ))}
             </div>

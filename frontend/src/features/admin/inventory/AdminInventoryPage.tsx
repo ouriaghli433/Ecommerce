@@ -14,6 +14,7 @@ import {
   TableSkeleton,
 } from '@/components/ui';
 import { cn } from '@/utils/cn';
+import { getProductTitle } from '@/utils/catalogDisplay';
 import { formatDateTime } from '@/utils/format';
 import { useAdminInventory, useAdminInventoryMovements } from '../useAdminQueries';
 import { InventoryMovementModal } from './InventoryMovementModal';
@@ -39,7 +40,7 @@ export function AdminInventoryPage() {
     const map = new Map<string, string>();
     for (const inv of inventories) {
       if (inv.product?.name) {
-        map.set(inv.id, inv.product.name);
+        map.set(inv.id, getProductTitle(inv.product));
       }
     }
     return map;

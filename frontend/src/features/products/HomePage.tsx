@@ -1,5 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
   ChevronRight,
   CreditCard,
@@ -13,9 +14,26 @@ import { ErrorState, MoneyDisplay } from '@/components/common';
 import { buttonStyles, EmptyState, ProductCardSkeleton, Skeleton } from '@/components/ui';
 import { useActiveCategories, useCategoryMap } from '@/features/categories/useCategories';
 import type { Category, Product } from '@/types';
-import { getPrimaryProductImage, parseProductAttributes } from '@/utils/product';
+import { getPrimaryProductImage } from '@/utils/product';
+import {
+  getCategoryLabel,
+  getEnglishAttributes,
+  getProductDescription,
+  getProductTitle,
+} from '@/utils/catalogDisplay';
 import { ProductCard } from './ProductCard';
 import { useProducts } from './useProducts';
+
+const featuredProductSkus = [
+  'VER-IP17PM',
+  'VER-IP17PRO',
+  'VER-IP17',
+  'VER-IP18PRO',
+  'VER-MACNEO',
+  'VER-MBA13M5',
+  'VER-AIRPODS5',
+  'VER-AIRPODSPRO3',
+] as const;
 
 function findCategoryBySlugOrName(categories: Category[], slug: string): Category | undefined {
   return categories.find((c) => c.slug.toLowerCase() === slug.toLowerCase());
@@ -36,6 +54,7 @@ function pickCategoryShowcaseProduct(
 }
 
 export function HomePage() {
+  const popularCarouselRef = useRef<HTMLDivElement>(null);
   const productsQuery = useProducts();
   const categoriesQuery = useActiveCategories();
   const categoryMap = useCategoryMap();
@@ -53,7 +72,7 @@ export function HomePage() {
 
   // Hero showcase item from live catalog
   const heroPrimaryProduct =
-    products.find((p) => p.sku === 'APL-IP16PM-256') ??
+    products.find((p) => p.sku === 'VER-IP17PRO') ??
     products.find((p) => (p.images?.length ?? 0) > 0) ??
     products[0];
   const heroPrimaryImg = getPrimaryProductImage(heroPrimaryProduct);
@@ -69,7 +88,7 @@ export function HomePage() {
 
   const spotlightImg = getPrimaryProductImage(spotlightProduct);
   const spotlightAttrs = useMemo(
-    () => parseProductAttributes(spotlightProduct?.attributes ?? null),
+    () => getEnglishAttributes(spotlightProduct?.attributes ?? null),
     [spotlightProduct]
   );
 
@@ -84,9 +103,12 @@ export function HomePage() {
   );
   const secondaryCategories = categories.filter((c) => !featuredCatIds.has(c.id));
 
-  const primaryPreview = getPrimaryProductImage(
-    pickCategoryShowcaseProduct(products, primaryCat?.id, 'APL-IP16-128')
+  const primaryShowcaseProduct = pickCategoryShowcaseProduct(
+    products,
+    primaryCat?.id,
+    'APL-IP16-128'
   );
+  const primaryPreview = getPrimaryProductImage(primaryShowcaseProduct);
   const secondPreview = getPrimaryProductImage(
     pickCategoryShowcaseProduct(products, secondCat?.id, 'APL-MBA13-M3')
   );
@@ -97,37 +119,22 @@ export function HomePage() {
     pickCategoryShowcaseProduct(products, fourthCat?.id, 'APL-MAGSAFE')
   );
 
-  // Popular right now
-  const popularProducts = useMemo(() => {
-    const preferredSkus = [
-      'APL-IP16-128',
-      'APL-MBA13-M3',
-      'APL-APP2-USBC',
-      'APL-AWS10-46',
-    ];
-    const picked: Product[] = [];
-    for (const sku of preferredSkus) {
-      const found = products.find((p) => p.sku === sku);
-      if (found) picked.push(found);
-    }
-    for (const prod of products) {
-      if (picked.length >= 4) break;
-      if (!picked.some((x) => x.id === prod.id)) {
-        picked.push(prod);
-      }
-    }
-    return picked.slice(0, 4);
+  const featuredProducts = useMemo(() => {
+    const productsBySku = new Map(products.map((product) => [product.sku, product]));
+    return featuredProductSkus
+      .map((sku) => productsBySku.get(sku))
+      .filter((product): product is Product => product !== undefined);
   }, [products]);
 
   // Latest arrivals
   const latestProducts = useMemo(() => {
-    const popularIds = new Set(popularProducts.map((p) => p.id));
+    const featuredIds = new Set(featuredProducts.map((product) => product.id));
     const sorted = [...products].sort(
       (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     );
-    const nonDuplicate = sorted.filter((p) => !popularIds.has(p.id));
-    return (nonDuplicate.length >= 4 ? nonDuplicate : sorted).slice(0, 8);
-  }, [products, popularProducts]);
+    const nonFeatured = sorted.filter((product) => !featuredIds.has(product.id));
+    return (nonFeatured.length >= 4 ? nonFeatured : sorted).slice(0, 8);
+  }, [products, featuredProducts]);
 
   return (
     <div className="mx-auto max-w-7xl space-y-20 px-4 pt-6 pb-24 sm:px-6 lg:px-8">
@@ -167,22 +174,17 @@ export function HomePage() {
             ) : heroPrimaryProduct && heroPrimaryImg ? (
               <Link
                 to={`/products/${heroPrimaryProduct.id}`}
-                className="group relative flex w-full max-w-[440px] flex-col items-center justify-center rounded-[28px] bg-white p-6 shadow-[0_20px_50px_-18px_rgba(0,0,0,0.09)] ring-1 ring-black/[0.04] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_60px_-16px_rgba(0,0,0,0.12)] sm:p-8"
+                className="group relative flex w-full max-w-[500px] items-center justify-center rounded-[28px] bg-white p-4 shadow-[0_20px_50px_-18px_rgba(0,0,0,0.09)] ring-1 ring-black/[0.04] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_60px_-16px_rgba(0,0,0,0.12)] sm:p-5"
               >
-                <div className="flex h-60 w-full items-center justify-center overflow-hidden rounded-[20px] sm:h-68">
+                <div className="flex h-[330px] w-full items-center justify-center overflow-hidden rounded-[20px] sm:h-[400px]">
                   <img
                     src={heroPrimaryImg.image_url}
-                    alt={heroPrimaryImg.alt_text ?? heroPrimaryProduct.name}
-                    className="h-full w-full scale-110 object-contain transition-transform duration-700 ease-out group-hover:scale-[1.16]"
-                  />
-                </div>
-                <div className="mt-5 flex w-full items-center justify-between gap-3 border-t border-black/[0.06] pt-4 text-[13px]">
-                  <span className="truncate font-semibold text-[#1D1D1F]">
-                    {heroPrimaryProduct.name}
-                  </span>
-                  <MoneyDisplay
-                    amountInCentimes={heroPrimaryProduct.price}
-                    className="shrink-0 font-semibold text-[#0071E3]"
+                    alt={heroPrimaryImg.alt_text ?? getProductTitle(heroPrimaryProduct)}
+                    className={`h-full w-full object-contain transition-transform duration-700 ease-out ${
+                      heroPrimaryProduct.sku === 'VER-IP17PRO'
+                        ? 'scale-100 group-hover:scale-[1.04]'
+                        : 'scale-110 group-hover:scale-[1.16]'
+                    }`}
                   />
                 </div>
               </Link>
@@ -247,7 +249,7 @@ export function HomePage() {
                         Featured
                       </p>
                       <h3 className="mt-1 text-[22px] font-semibold tracking-[-0.02em] text-white">
-                        {primaryCat.name}
+                        {getCategoryLabel(primaryCat)}
                       </h3>
                       <p className="mt-0.5 text-[13px] text-white/60 tabular-nums">
                         {categoryCounts.get(primaryCat.id) ?? 0} products
@@ -260,11 +262,13 @@ export function HomePage() {
 
                   <div className="mt-6 flex flex-1 items-center justify-center overflow-hidden">
                     {primaryPreview ? (
-                      <div className="flex h-52 w-52 items-center justify-center rounded-[24px] bg-white/[0.96] p-4 shadow-[0_12px_32px_rgba(0,0,0,0.28)] transition-transform duration-500 ease-out group-hover:scale-[1.04]">
+                      <div className="flex h-52 w-52 items-center justify-center overflow-hidden rounded-[24px] bg-white/[0.96] p-4 shadow-[0_12px_32px_rgba(0,0,0,0.28)] transition-transform duration-500 ease-out group-hover:scale-[1.04]">
                         <img
                           src={primaryPreview.image_url}
-                          alt={primaryCat.name}
-                          className="max-h-full max-w-full object-contain mix-blend-multiply"
+                          alt={getCategoryLabel(primaryCat)}
+                          className={`max-h-full max-w-full object-contain mix-blend-multiply ${
+                            primaryShowcaseProduct?.sku === 'APL-IP16-128' ? 'scale-[1.8]' : ''
+                          }`}
                         />
                       </div>
                     ) : (
@@ -286,7 +290,7 @@ export function HomePage() {
                         Collection
                       </p>
                       <h3 className="mt-1 text-[22px] font-semibold tracking-[-0.02em] text-[#1D1D1F]">
-                        {secondCat.name}
+                        {getCategoryLabel(secondCat)}
                       </h3>
                       <p className="mt-0.5 text-[13px] text-[#6E6E73] tabular-nums">
                         {categoryCounts.get(secondCat.id) ?? 0} products
@@ -301,7 +305,7 @@ export function HomePage() {
                     {secondPreview ? (
                       <img
                         src={secondPreview.image_url}
-                        alt={secondCat.name}
+                        alt={getCategoryLabel(secondCat)}
                         className="max-h-56 w-auto object-contain mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.05]"
                       />
                     ) : (
@@ -320,7 +324,7 @@ export function HomePage() {
                   >
                     <div className="space-y-1.5">
                       <h3 className="text-[19px] font-semibold tracking-[-0.02em] text-[#1D1D1F]">
-                        {thirdCat.name}
+                        {getCategoryLabel(thirdCat)}
                       </h3>
                       <p className="text-[13px] text-[#6E6E73] tabular-nums">
                         {categoryCounts.get(thirdCat.id) ?? 0} items
@@ -332,7 +336,7 @@ export function HomePage() {
                     {thirdPreview && (
                       <img
                         src={thirdPreview.image_url}
-                        alt={thirdCat.name}
+                        alt={getCategoryLabel(thirdCat)}
                         className="h-28 w-28 shrink-0 object-contain mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.06]"
                       />
                     )}
@@ -346,7 +350,7 @@ export function HomePage() {
                   >
                     <div className="space-y-1.5">
                       <h3 className="text-[19px] font-semibold tracking-[-0.02em] text-[#1D1D1F]">
-                        {fourthCat.name}
+                        {getCategoryLabel(fourthCat)}
                       </h3>
                       <p className="text-[13px] text-[#6E6E73] tabular-nums">
                         {categoryCounts.get(fourthCat.id) ?? 0} items
@@ -358,7 +362,7 @@ export function HomePage() {
                     {fourthPreview && (
                       <img
                         src={fourthPreview.image_url}
-                        alt={fourthCat.name}
+                        alt={getCategoryLabel(fourthCat)}
                         className="h-28 w-28 shrink-0 object-contain mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.06]"
                       />
                     )}
@@ -382,7 +386,7 @@ export function HomePage() {
                     >
                       <div className="min-w-0">
                         <h3 className="truncate text-[15px] font-semibold text-[#1D1D1F] transition-colors group-hover:text-[#0071E3]">
-                          {cat.name}
+                          {getCategoryLabel(cat)}
                         </h3>
                         <p className="text-[12px] text-[#6E6E73] tabular-nums">
                           {categoryCounts.get(cat.id) ?? 0} products
@@ -392,7 +396,7 @@ export function HomePage() {
                         {preview && (
                           <img
                             src={preview.image_url}
-                            alt={cat.name}
+                            alt={getCategoryLabel(cat)}
                             className="h-12 w-12 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
                           />
                         )}
@@ -409,30 +413,46 @@ export function HomePage() {
         )}
       </section>
 
-      {/* Popular Right Now */}
+      {/* Featured products */}
       <section className="space-y-7">
         <div className="flex items-end justify-between gap-4">
           <div>
             <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#86868B]">
-              Curated Picks
+              Curated picks
             </p>
             <h2 className="mt-1 text-[28px] font-semibold tracking-[-0.025em] text-[#1D1D1F] sm:text-[34px]">
-              Popular right now.
+              Discover your next favorite.
             </h2>
           </div>
-          <Link
-            to="/products"
-            className="group inline-flex items-center gap-1 text-[14px] font-medium text-[#0071E3] transition-colors hover:text-[#0066CC]"
-          >
-            <span>View all</span>
-            <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-          </Link>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              aria-label="Scroll featured products left"
+              onClick={() => popularCarouselRef.current?.scrollBy({ left: -360, behavior: 'smooth' })}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F5F7] text-[#1D1D1F] transition-colors hover:bg-[#EBEBF0]"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Scroll featured products right"
+              onClick={() => popularCarouselRef.current?.scrollBy({ left: 360, behavior: 'smooth' })}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F5F7] text-[#1D1D1F] transition-colors hover:bg-[#EBEBF0]"
+            >
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         {productsQuery.isLoading ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <ProductCardSkeleton key={i} />
+          <div className="no-scrollbar flex gap-5 overflow-x-auto pb-2">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div
+                key={index}
+                className="w-[84%] shrink-0 sm:w-[calc(50%-0.625rem)] lg:w-[calc(25%-0.9375rem)]"
+              >
+                <ProductCardSkeleton />
+              </div>
             ))}
           </div>
         ) : productsQuery.isError ? (
@@ -441,19 +461,28 @@ export function HomePage() {
             error={productsQuery.error}
             onRetry={() => productsQuery.refetch()}
           />
-        ) : popularProducts.length === 0 ? (
+        ) : featuredProducts.length === 0 ? (
           <EmptyState
-            title="No products available"
-            description="Products published by administrators will appear here."
+            title="No featured products"
+            description="Featured products will appear here when available."
           />
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {popularProducts.map((product) => (
-              <ProductCard
+          <div
+            ref={popularCarouselRef}
+            role="region"
+            aria-label="Featured products"
+            className="no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2"
+          >
+            {featuredProducts.map((product) => (
+              <div
                 key={product.id}
-                product={product}
-                category={categoryMap.get(product.category_id)}
-              />
+                className="w-[84%] shrink-0 snap-start sm:w-[calc(50%-0.625rem)] lg:w-[calc(25%-0.9375rem)]"
+              >
+                <ProductCard
+                  product={product}
+                  category={categoryMap.get(product.category_id)}
+                />
+              </div>
             ))}
           </div>
         )}
@@ -465,16 +494,14 @@ export function HomePage() {
           <div className="grid items-center gap-10 lg:grid-cols-12">
             <div className="space-y-5 lg:col-span-6">
               <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/50">
-                {categoryMap.get(spotlightProduct.category_id)?.name ?? 'Spotlight'}
+                {getCategoryLabel(categoryMap.get(spotlightProduct.category_id)) || 'Spotlight'}
               </p>
               <h2 className="text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] text-white sm:text-[42px]">
-                {spotlightProduct.name}
+                {getProductTitle(spotlightProduct)}
               </h2>
-              {spotlightProduct.description && (
-                <p className="max-w-md text-[15px] leading-relaxed text-white/70">
-                  {spotlightProduct.description}
-                </p>
-              )}
+              <p className="max-w-md text-[15px] leading-relaxed text-white/70">
+                {getProductDescription(spotlightProduct)}
+              </p>
               {spotlightAttrs && Object.keys(spotlightAttrs).length > 0 && (
                 <div className="flex flex-wrap gap-2 pt-1">
                   {Object.entries(spotlightAttrs)
@@ -511,8 +538,12 @@ export function HomePage() {
               >
                 <img
                   src={spotlightImg.image_url}
-                  alt={spotlightImg.alt_text ?? spotlightProduct.name}
-                  className="max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105"
+                  alt={getProductTitle(spotlightProduct)}
+                  className={`max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105 ${
+                    spotlightProduct.sku === 'SAM-ZFOLD6-256'
+                      ? 'fold-product-image scale-[1.14]'
+                      : ''
+                  }`}
                 />
               </Link>
             </div>

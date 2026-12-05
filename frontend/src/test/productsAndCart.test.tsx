@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '@/app/router/AppRouter';
@@ -81,6 +81,67 @@ describe('Product Listing, Details, and Cart', () => {
 
     expect(screen.queryByText('Studio Wireless Headphones')).not.toBeInTheDocument();
     expect(screen.getByText('Walnut Desk Stand')).toBeInTheDocument();
+  });
+
+  it('renders database-backed featured products as in-store cards with MAD prices', async () => {
+    const featuredProduct: Product = {
+      ...sampleProducts[0],
+      id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+      name: 'MacBook Neo',
+      slug: 'macbook-neo',
+      sku: 'VER-MACNEO',
+      price: 929900,
+      category_id: sampleCategories[1].id,
+    };
+    vi.spyOn(productApi, 'list').mockResolvedValue([featuredProduct]);
+
+    renderWithProviders(<AppRoutes />);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Discover your next favorite.' })
+    ).toBeInTheDocument();
+    const carousel = await screen.findByRole('region', { name: 'Featured products' });
+    const productLink = within(carousel).getByRole('link', { name: 'MacBook Neo' });
+    expect(productLink).toHaveAttribute('href', `/products/${featuredProduct.id}`);
+    expect(within(carousel).getByText('9,299.00 MAD')).toBeInTheDocument();
+    expect(
+      within(carousel).getByRole('button', { name: 'Add MacBook Neo to cart' })
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/UNO\.ma/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/UNO-/i)).not.toBeInTheDocument();
+  });
+
+  it('uses the orange iPhone image alone in the home hero', async () => {
+    const heroProduct: Product = {
+      ...sampleProducts[0],
+      id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+      name: 'iPhone 17 Pro',
+      slug: 'iphone-17-pro',
+      sku: 'VER-IP17PRO',
+      price: 1399900,
+      images: [
+        {
+          id: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+          product_id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+          image_url: 'https://images.example.test/iphone-17-pro-orange.jpg',
+          alt_text: 'iPhone 17 Pro in Cosmic Orange',
+          display_order: 0,
+          is_primary: true,
+          created_at: '2026-01-01T00:00:00Z',
+          updated_at: '2026-01-01T00:00:00Z',
+        },
+      ],
+    };
+    vi.spyOn(productApi, 'list').mockResolvedValue([heroProduct]);
+
+    renderWithProviders(<AppRoutes />);
+
+    const heroImage = (await screen.findAllByRole('img', { name: /iPhone 17 Pro/ }))[0];
+    const heroLink = heroImage.closest('a');
+    if (!heroLink) throw new Error('The hero iPhone image should link to its product.');
+    expect(heroLink).toHaveAttribute('href', `/products/${heroProduct.id}`);
+    expect(within(heroLink).queryByText('iPhone 17 Pro')).not.toBeInTheDocument();
+    expect(within(heroLink).queryByText('13,999.00 MAD')).not.toBeInTheDocument();
   });
 
   it('displays product details and adds item to guest cart with guest_token persistence', async () => {
