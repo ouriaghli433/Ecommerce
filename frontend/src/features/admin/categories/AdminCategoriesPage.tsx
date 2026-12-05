@@ -18,6 +18,7 @@ import {
 import { useCategories } from '@/features/categories/useCategories';
 import { parseApiError } from '@/services/http/errorParser';
 import type { Category } from '@/types';
+import { getCategoryDescription, getCategoryLabel } from '@/utils/catalogDisplay';
 import { useDeleteCategory } from '../useAdminQueries';
 import { CategoryFormModal } from './CategoryFormModal';
 
@@ -95,12 +96,14 @@ export function AdminCategoriesPage() {
           <TableBody>
             {categories.map((category) => (
               <TableRow key={category.id}>
-                <TableCell className="font-semibold text-[#1D1D1F]">{category.name}</TableCell>
+                <TableCell className="font-semibold text-[#1D1D1F]">
+                  {getCategoryLabel(category)}
+                </TableCell>
                 <TableCell className="font-mono text-[12px] text-[#6E6E73]">
                   {category.slug}
                 </TableCell>
                 <TableCell className="max-w-xs truncate text-[13px] text-[#6E6E73]">
-                  {category.description ?? '-'}
+                  {getCategoryDescription(category) || '-'}
                 </TableCell>
                 <TableCell>
                   <Badge variant={category.is_active ? 'success' : 'neutral'} dot>
@@ -113,7 +116,7 @@ export function AdminCategoriesPage() {
                       variant="ghost"
                       size="sm"
                       pill
-                      aria-label={`Edit ${category.name}`}
+                      aria-label={`Edit ${getCategoryLabel(category)}`}
                       onClick={() => {
                         setEditing(category);
                         setModalOpen(true);
@@ -125,7 +128,7 @@ export function AdminCategoriesPage() {
                       variant="ghost"
                       size="sm"
                       pill
-                      aria-label={`Delete ${category.name}`}
+                      aria-label={`Delete ${getCategoryLabel(category)}`}
                       className="text-[#D70015] hover:bg-[#FFF0F0] hover:text-[#D70015]"
                       onClick={() => setDeleting(category)}
                     >
@@ -151,7 +154,7 @@ export function AdminCategoriesPage() {
         onConfirm={handleConfirmDelete}
         isLoading={deleteCategory.isPending}
         title="Delete Category"
-        description={`Delete "${deleting?.name ?? ''}"? Categories with assigned products cannot be deleted.`}
+        description={`Delete "${deleting ? getCategoryLabel(deleting) : ''}"? Categories with assigned products cannot be deleted.`}
         confirmLabel="Delete Category"
       />
     </div>

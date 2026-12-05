@@ -44,6 +44,7 @@ import { queryKeys } from '@/services/api/queryKeys';
 import { parseApiError } from '@/services/http/errorParser';
 import type { Address, CheckoutPreviewResponse, Order } from '@/types';
 import { cn } from '@/utils/cn';
+import { getProductTitle } from '@/utils/catalogDisplay';
 import { getPrimaryProductImage } from '@/utils/product';
 
 type Step = 1 | 2 | 3;
@@ -353,6 +354,7 @@ export function CheckoutPage() {
                   const enriched =
                     catalogProducts?.find((p) => p.id === line.product_id) ?? line.product;
                   const img = getPrimaryProductImage(enriched);
+                  const productTitle = enriched ? getProductTitle(enriched) : 'Product';
                   return (
                     <div key={line.id} className="flex items-center justify-between gap-4 py-4">
                       <div className="flex min-w-0 items-center gap-4">
@@ -360,7 +362,7 @@ export function CheckoutPage() {
                           {img ? (
                             <img
                               src={img.image_url}
-                              alt={img.alt_text ?? enriched?.name ?? 'Item'}
+                              alt={productTitle}
                               className="max-h-full max-w-full object-contain mix-blend-multiply"
                             />
                           ) : (
@@ -369,7 +371,7 @@ export function CheckoutPage() {
                         </div>
                         <div className="min-w-0">
                           <p className="truncate text-[15px] font-semibold text-[#1D1D1F]">
-                            {enriched?.name ?? 'Product'}
+                            {productTitle}
                           </p>
                           <p className="mt-0.5 text-[13px] text-[#6E6E73]">
                             Qty {line.quantity} &times;{' '}

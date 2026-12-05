@@ -17,7 +17,13 @@ import { useAddToCart } from '@/features/cart/useCart';
 import { useCategoryMap } from '@/features/categories/useCategories';
 import { parseApiError } from '@/services/http/errorParser';
 import { cn } from '@/utils/cn';
-import { getSortedProductImages, parseProductAttributes } from '@/utils/product';
+import { getSortedProductImages } from '@/utils/product';
+import {
+  getCategoryLabel,
+  getEnglishAttributes,
+  getProductDescription,
+  getProductTitle,
+} from '@/utils/catalogDisplay';
 import { ProductCard } from './ProductCard';
 import { useProduct, useProducts } from './useProducts';
 
@@ -35,7 +41,7 @@ export function ProductDetailsPage() {
   const product = productQuery.data;
   const images = useMemo(() => getSortedProductImages(product), [product]);
   const attributes = useMemo(
-    () => parseProductAttributes(product?.attributes ?? null),
+    () => getEnglishAttributes(product?.attributes ?? null),
     [product?.attributes]
   );
   const category = product ? categoryMap.get(product.category_id) : undefined;
@@ -132,12 +138,12 @@ export function ProductDetailsPage() {
               to={`/products?category=${category.id}`}
               className="transition-colors hover:text-[#1D1D1F]"
             >
-              {category.name}
+              {getCategoryLabel(category)}
             </Link>
           </>
         )}
         <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-        <span className="truncate font-medium text-[#1D1D1F]">{product.name}</span>
+        <span className="truncate font-medium text-[#1D1D1F]">{getProductTitle(product)}</span>
       </nav>
 
       {/* Main Split Stage */}
@@ -148,8 +154,14 @@ export function ProductDetailsPage() {
             {activeImage ? (
               <img
                 src={activeImage.image_url}
-                alt={activeImage.alt_text ?? product.name}
-                className="max-h-full max-w-full object-contain mix-blend-multiply transition-all duration-300"
+                alt={getProductTitle(product)}
+                className={`max-h-full max-w-full object-contain mix-blend-multiply transition-all duration-300 ${
+                  product.sku === 'SAM-ZFOLD6-256'
+                    ? 'fold-product-image scale-[1.14]'
+                    : product.sku === 'APL-MBP14-M4'
+                      ? 'scale-[1.4]'
+                      : ''
+                }`}
               />
             ) : (
               <div className="flex h-full w-full flex-col items-center justify-center text-[#86868B]">
@@ -177,8 +189,10 @@ export function ProductDetailsPage() {
                   >
                     <img
                       src={img.image_url}
-                      alt={img.alt_text ?? product.name}
-                      className="max-h-full max-w-full object-contain mix-blend-multiply"
+                      alt={getProductTitle(product)}
+                      className={`max-h-full max-w-full object-contain mix-blend-multiply ${
+                        product.sku === 'SAM-ZFOLD6-256' ? 'fold-product-image' : ''
+                      }`}
                     />
                   </button>
                 );
@@ -191,14 +205,14 @@ export function ProductDetailsPage() {
         <div className="space-y-7 lg:col-span-5">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              {category && <Badge variant="info">{category.name}</Badge>}
+              {category && <Badge variant="info">{getCategoryLabel(category)}</Badge>}
               <Badge variant={product.is_active ? 'success' : 'neutral'} dot>
                 {product.is_active ? 'Available' : 'Unavailable'}
               </Badge>
             </div>
 
             <h1 className="text-[32px] font-semibold leading-[1.12] tracking-[-0.03em] text-[#1D1D1F] sm:text-[38px]">
-              {product.name}
+              {getProductTitle(product)}
             </h1>
 
             <div className="flex items-baseline justify-between gap-4 pt-1">
@@ -212,9 +226,9 @@ export function ProductDetailsPage() {
             </div>
           </div>
 
-          {product.description && (
-            <p className="text-[15px] leading-[1.65] text-[#424245]">{product.description}</p>
-          )}
+          <p className="text-[15px] leading-[1.65] text-[#424245]">
+            {getProductDescription(product)}
+          </p>
 
           {cartError && (
             <Alert variant="error" title="Cart notice">
@@ -320,7 +334,7 @@ export function ProductDetailsPage() {
                 to={`/products?category=${category.id}`}
                 className="inline-flex items-center gap-0.5 text-[14px] font-medium text-[#0071E3] hover:text-[#0066CC]"
               >
-                <span>More in {category.name}</span>
+                <span>More in {getCategoryLabel(category)}</span>
                 <ChevronRight className="h-4 w-4" />
               </Link>
             )}

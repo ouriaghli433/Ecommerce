@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { MoneyDisplay } from '@/components/common';
 import { useProducts } from '@/features/products/useProducts';
 import type { CartLine } from '@/types';
+import { getProductTitle } from '@/utils/catalogDisplay';
 import { getPrimaryProductImage } from '@/utils/product';
 
 interface CartLineItemProps {
@@ -24,6 +25,7 @@ export function CartLineItem({
   const enrichedProduct =
     catalogProducts?.find((p) => p.id === line.product_id) ?? line.product;
   const primaryImage = getPrimaryProductImage(enrichedProduct);
+  const productTitle = enrichedProduct ? getProductTitle(enrichedProduct) : 'Product';
   const lineTotal = line.unit_price * line.quantity;
 
   return (
@@ -36,7 +38,7 @@ export function CartLineItem({
         {primaryImage ? (
           <img
             src={primaryImage.image_url}
-            alt={primaryImage.alt_text ?? enrichedProduct?.name ?? 'Product image'}
+            alt={productTitle}
             className="max-h-full max-w-full object-contain mix-blend-multiply"
           />
         ) : (
@@ -52,7 +54,7 @@ export function CartLineItem({
               onClick={onNavigate}
               className="line-clamp-2 text-[15px] font-semibold leading-snug text-[#1D1D1F] transition-colors hover:text-[#0071E3]"
             >
-              {enrichedProduct?.name ?? 'Product'}
+              {productTitle}
             </Link>
             <p className="mt-0.5 text-[12px] text-[#6E6E73]">
               <MoneyDisplay amountInCentimes={line.unit_price} /> each
@@ -62,7 +64,7 @@ export function CartLineItem({
             type="button"
             disabled={isUpdating}
             onClick={() => onRemove(line.id)}
-            aria-label={`Remove ${enrichedProduct?.name ?? 'item'} from cart`}
+            aria-label={`Remove ${productTitle} from cart`}
             className="rounded-full p-1.5 text-[#86868B] transition-colors hover:bg-[#FFF0F0] hover:text-[#D70015] disabled:opacity-45"
           >
             <Trash2 className="h-4 w-4" />

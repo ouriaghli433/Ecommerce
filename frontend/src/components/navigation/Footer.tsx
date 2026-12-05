@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { VeranLogo } from '@/components/brand/VeranLogo';
 import { useActiveCategories } from '@/features/categories/useCategories';
+import { getCategoryLabel } from '@/utils/catalogDisplay';
 
 const APP_NAME = import.meta.env.VITE_APP_NAME || 'VERAN';
 
@@ -45,7 +46,7 @@ export function Footer() {
                     to={`/products?category=${category.id}`}
                     className="transition-colors hover:text-[#1D1D1F]"
                   >
-                    {category.name}
+                    {getCategoryLabel(category)}
                   </Link>
                 </li>
               ))}

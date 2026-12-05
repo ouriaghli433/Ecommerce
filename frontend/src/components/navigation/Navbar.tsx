@@ -21,6 +21,7 @@ import { useActiveCategories } from '@/features/categories/useCategories';
 import { getUserRole, useAuthStore } from '@/store/authStore';
 import { useCartStore } from '@/store/cartStore';
 import { cn } from '@/utils/cn';
+import { getCategoryLabel } from '@/utils/catalogDisplay';
 
 const APP_NAME = import.meta.env.VITE_APP_NAME || 'VERAN';
 
@@ -433,7 +434,7 @@ export function Navbar() {
                   onClick={() => setMobileMenuOpen(false)}
                   className="block rounded-[12px] px-3 py-2 text-[14px] text-[#424245] hover:bg-[#F5F5F7] hover:text-[#1D1D1F]"
                 >
-                  {category.name}
+                  {getCategoryLabel(category)}
                 </Link>
               ))}
             </div>
