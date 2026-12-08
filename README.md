@@ -21,8 +21,6 @@ Use this account at [veran.me/login](https://veran.me/login). Admin users are se
 | Email | `admin@veran.me` |
 | Password | `VeranAdmin2026!` |
 
-This is a public demo account. Change its password and remove these credentials before using the project for a real store.
-
 ### Customer journey
 
 No customer test account is included. Please register with your own email address so you can confirm the email-verification flow yourself.
@@ -38,7 +36,7 @@ Stripe Checkout runs in test mode, so no real payment is made.
 | Card number | `4242 4242 4242 4242` |
 | Expiry date | Any future date |
 | CVC | Any 3 digits |
-| ZIP / postal code | Any valid value |
+
 
 Use Stripe test cards only. Do not enter a real card number.
 
