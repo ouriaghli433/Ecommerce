@@ -1,199 +1,148 @@
-# E-Commerce Platform & Backend API
+# Veran — Full-Stack E-Commerce Platform
 
-A containerized e-commerce backend built with **Laravel 11**, **PostgreSQL 15**, **Redis**, **Nginx**, and **Stripe**, designed around reliable inventory tracking, idempotent payment workflows, and role-based access control.
+Live demo: [veran.me](https://veran.me)
 
----
+Veran is a production-style e-commerce application with a customer storefront, Stripe checkout, email verification, and a protected admin workspace.
 
-## Key Features
+## What to explore
 
-- **Authentication & Role-Based Access Control (RBAC)**
-  - Token-based authentication via **Laravel Sanctum**.
-  - Dedicated middleware (`role:admin`, `role:customer`) separating administrative back-office operations from customer workflows.
-- **Catalog & Media Management**
-  - Hierarchical categories (parent/child relationships) and product management.
-  - Multi-image support per product with primary image designation.
-- **Shopping Cart (Guest & Authenticated)**
-  - Supports both guest carts (`X-Guest-Token`) and authenticated user carts, with automatic cart line management and stock checks.
-- **Inventory & Stock Ledger**
-  - Tracks both `on_hand` and `reserved` stock quantities per product.
-  - Atomic ledger movements (`purchase`, `return`, `damage`, `reservation`, `release`, `sale`, `adjustment`) protected with database row-level locks (`SELECT ... FOR UPDATE`).
-- **Checkout, Coupons & City-Based Shipping**
-  - Checkout preview and order placement with address resolution (default or specified customer address).
-  - Dynamic city-based shipping rates and percentage/fixed discount coupons with usage limits and expiration dates.
-- **Stripe Payments & Idempotency**
-  - Stripe Checkout Session creation protected by a custom `Idempotency-Key` header and `IdempotencyService` to prevent duplicate payment sessions on network retries.
-  - Verified **Stripe Webhook** processing (`checkout.session.completed`, `checkout.session.async_payment_failed`) with event deduplication (`WebhookEvent`) that finalizes orders and converts reserved stock into sales.
-- **Refund Management**
-  - Admin-initiated full refunds via the Stripe Refunds API with idempotency protection and status tracking (`late_payment`, `order_cancelled`, `customer_request`, `admin`).
+- Browse products, manage a guest cart, and create a customer account.
+- Verify the customer account with your own email, then complete checkout.
+- Sign in as an administrator to manage products, inventory, orders, coupons, shipping prices, and refunds.
 
----
+## Demo access
 
-## Tech Stack
+### Admin workspace
 
-| Layer | Technology |
-| :--- | :--- |
-| **Backend Framework** | Laravel 11 (PHP 8.2+ / PHP-FPM 8.5 in Docker) |
-| **Authentication** | Laravel Sanctum |
-| **Database** | PostgreSQL 15 (Alpine) |
-| **Cache / Queue** | Redis 7 (Alpine) |
-| **Web Server** | Nginx (Alpine) |
-| **Payments** | Stripe PHP SDK (`stripe/stripe-php`) |
-| **Containerization & CI** | Docker Compose, GitHub Actions, Trivy Security Scanner |
+Use this account at [veran.me/login](https://veran.me/login). Admin users are sent to `/admin` after sign-in.
 
----
+| Field | Value |
+| --- | --- |
+| Email | `admin@veran.me` |
+| Password | `VeranAdmin2026!` |
 
-## Project Structure
+This is a public demo account. Change its password and remove these credentials before using the project for a real store.
 
-```text
-Ecommerce/
-├── .github/workflows/
-│   └── ci.yml                 # CI pipeline: Docker build, Trivy scan, migrations & PHPUnit tests
-├── backend/                   # Laravel 11 API application
-│   ├── app/
-│   │   ├── Http/
-│   │   │   ├── Controllers/   # Domain-grouped controllers (Auth, Cart, Checkout, Order, Payment, Refund, etc.)
-│   │   │   ├── Middleware/    # RoleMiddleware for admin/customer authorization
-│   │   │   └── Requests/      # Form request validation classes
-│   │   ├── Models/            # Eloquent models (UUID primary keys)
-│   │   └── Services/          # Business logic (Checkout, Coupon, Idempotency, Inventory, Refund)
-│   ├── database/
-│   │   ├── factories/         # Model factories for testing and seeding
-│   │   ├── migrations/        # Database schema migrations
-│   │   └── seeders/           # DatabaseSeeder for sample data
-│   ├── routes/
-│   │   └── api.php            # REST API route definitions
-│   └── tests/                 # Feature and Unit test suites
-├── frontend/                  # Frontend build / assets directory
-├── infrastructure/
-│   └── docker/
-│       ├── backend/Dockerfile # PHP-FPM image with PostgreSQL & Redis extensions
-│       ├── nginx/default.conf # Nginx reverse proxy configuration
-│       └── postgres/init/     # PostgreSQL initialization scripts
-└── compose.yaml               # Multi-container Docker Compose definition
-```
+### Customer journey
 
----
+No customer test account is included. Please register with your own email address so you can confirm the email-verification flow yourself.
 
-## Getting Started
+Verification is required before checkout and payment are enabled.
+
+### Stripe test payment
+
+Stripe Checkout runs in test mode, so no real payment is made.
+
+| Field | Value |
+| --- | --- |
+| Card number | `4242 4242 4242 4242` |
+| Expiry date | Any future date |
+| CVC | Any 3 digits |
+| ZIP / postal code | Any valid value |
+
+Use Stripe test cards only. Do not enter a real card number.
+
+## Highlights
+
+- Laravel API with Sanctum authentication and role-based authorization.
+- React and TypeScript storefront with responsive customer and admin experiences.
+- Customer email verification, saved addresses, order history, and guest-cart merging.
+- Stripe Checkout, webhook verification, payment idempotency, and refund handling.
+- Inventory reservations and a movement ledger to protect stock during checkout.
+- Product, category, image, coupon, and city-based shipping management.
+
+## Technology
+
+| Area | Stack |
+| --- | --- |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS, React Query, Zustand |
+| Backend | Laravel 13, PHP 8.2+, Laravel Sanctum |
+| Data & jobs | PostgreSQL 15, Redis, Laravel queues and scheduler |
+| Payments | Stripe Checkout and webhooks |
+| Deployment | Docker Compose, Nginx, GitHub Actions |
+
+## Local setup
 
 ### Prerequisites
 
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (with Docker Compose v2)
-- *(Optional)* [Stripe CLI](https://stripe.com/docs/stripe-cli) for local webhook testing
+- Docker Desktop with Docker Compose v2
+- A Stripe test account and test API keys
+- SMTP credentials to test real email delivery locally
 
-### 1. Clone & Start Containers
+### Start the application
 
 ```bash
 git clone <repository-url>
 cd Ecommerce
-docker compose up -d --build
+cp backend/.env.example backend/.env
+docker compose -f compose.yaml -f compose.dev.yaml up -d --build
+docker compose exec backend php artisan key:generate
+docker compose exec backend php artisan migrate
+docker compose exec backend php artisan db:seed
 ```
 
-This starts four services:
-- **`ecommerce-nginx`**: HTTP server exposed at `http://localhost:8080`
-- **`ecommerce-backend`**: PHP-FPM application container
-- **`ecommerce-database`**: PostgreSQL 15 exposed on host port `5435` (`localhost:5435`)
-- **`ecommerce-redis`**: Redis 7 instance
+The development frontend runs at `http://localhost:3000`. The API runs at `http://localhost:8000`.
 
-### 2. Configure the Environment
+### Configure environment values
 
-Create the `.env` file inside the `backend` container (or copy `backend/.env.example` to `backend/.env`):
-
-```bash
-docker compose exec backend cp .env.example .env
-```
-
-Update `backend/.env` with your PostgreSQL and Stripe settings:
+Set the database, frontend, mail, and Stripe values in `backend/.env` before testing checkout or email verification.
 
 ```env
-DB_CONNECTION=pgsql
-DB_HOST=database
-DB_PORT=5432
-DB_DATABASE=ecommerce
-DB_USERNAME=ecommerce
-DB_PASSWORD=ecommerce
-
 FRONTEND_URL=http://localhost:3000
 
 STRIPE_KEY=pk_test_...
 STRIPE_SECRET=sk_test_...
 STRIPE_WEBHOOK_SECRET=whsec_...
+
+MAIL_MAILER=smtp
+MAIL_HOST=...
+MAIL_PORT=587
+MAIL_USERNAME=...
+MAIL_PASSWORD=...
+MAIL_FROM_ADDRESS=...
 ```
 
-### 3. Install Dependencies, Generate Key & Run Migrations
+For local webhook forwarding, use the Stripe CLI and put its signing secret in `STRIPE_WEBHOOK_SECRET`.
 
 ```bash
-docker compose exec backend composer install
-docker compose exec backend php artisan key:generate
-docker compose exec backend php artisan migrate --seed
+stripe listen --forward-to http://localhost:8000/api/stripe/webhook
 ```
 
----
+## Deploying the admin account
 
-## API Overview
+The database seeder creates or updates only the documented admin account; it does not create customer test users.
 
-All API routes are prefixed with `/api` (e.g., `http://localhost:8080/api/...`).
+Run this once in the deployed backend container after the latest code is available:
 
-### Public Endpoints
+```bash
+docker compose exec backend php artisan db:seed
+```
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `POST` | `/api/register` | Register a new customer account |
-| `POST` | `/api/login` | Authenticate and receive a Sanctum bearer token |
-| `GET` | `/api/category` | List all categories |
-| `GET` | `/api/category/{category}` | Get details for a specific category |
-| `GET` | `/api/product` | List products |
-| `GET` | `/api/product/{product}` | Get details for a specific product |
-| `GET` | `/api/cart` | View current cart (supports `Bearer` token or `X-Guest-Token`) |
-| `POST` | `/api/cart` | Add an item to the cart |
-| `PATCH` | `/api/cart/{cartLineId}` | Update cart line quantity |
-| `DELETE` | `/api/cart/{cartLineId}` | Remove a line item from the cart |
-| `POST` | `/api/stripe/webhook` | Stripe webhook receiver (`Stripe-Signature` verified) |
+For a stack started with the production Compose override, include the same files used to start it:
 
-### Authenticated Endpoints (`auth:sanctum`)
+```bash
+docker compose -f compose.yaml -f compose.prod.yaml exec backend php artisan db:seed
+```
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/me` | Get the authenticated user's profile |
-| `POST` | `/api/logout` | Revoke the current access token |
-
-### Customer Endpoints (`auth:sanctum`, `role:customer`)
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `API Resource` | `/api/addresses` | CRUD operations for customer shipping addresses |
-| `POST` | `/api/checkout-preview` | Calculate subtotal, shipping cost, coupon discount, and total |
-| `POST` | `/api/checkout-place-order` | Place an order and reserve product inventory |
-| `POST` | `/api/payments/checkout` | Create a Stripe Checkout Session (requires `Idempotency-Key` header) |
-| `GET` | `/api/orders` | List orders |
-| `GET` | `/api/orders/{order}` | View order details |
-
-### Admin Endpoints (`auth:sanctum`, `role:admin`)
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `POST / PUT / DELETE` | `/api/category/*` | Create, update, and delete categories |
-| `POST / PUT / DELETE` | `/api/product/*` | Create, update, and delete products |
-| `API Resource` | `/api/products/{product}/images` | Manage product images |
-| `GET` | `/api/inventory` | List inventory stock levels (`on_hand`, `reserved`) |
-| `GET` | `/api/inventory/{inventory}` | View specific inventory record |
-| `GET / POST` | `/api/inventory-movement` | List and record stock ledger movements |
-| `API Resource` | `/api/coupons` | Manage discount coupons |
-| `API Resource` | `/api/shipping-prices` | Manage city-based shipping prices |
-| `GET / PATCH` | `/api/orders/{order}/status` | View and update order statuses |
-| `POST` | `/api/payments/{payment}/refund` | Issue a Stripe refund for a succeeded payment |
-
----
-
-## Running Tests & CI
-
-Run the test suite inside the backend container:
+## Quality checks
 
 ```bash
 docker compose exec backend php artisan test
+docker compose exec frontend npm run test
+docker compose exec frontend npm run build
 ```
 
-The GitHub Actions workflow ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) automatically runs on pushes and pull requests to:
-1. Build the `ecommerce-backend:dev` Docker image.
-2. Scan the container image for `HIGH` and `CRITICAL` vulnerabilities using **Trivy**.
-3. Boot the service stack with Docker Compose, run migrations, and execute the PHPUnit test suite
+## Project layout
+
+```text
+backend/       Laravel API, database migrations, seeders, tests
+frontend/      React storefront and admin dashboard
+nginx/         Reverse-proxy configuration
+postman/       API collection and environment
+```
+
+## Note for reviewers
+
+The admin credentials are intentionally public for portfolio review and must not be reused outside this demo.
+
+Customer accounts are deliberately created by the reviewer to demonstrate registration and email verification end-to-end.
