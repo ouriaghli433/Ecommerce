@@ -1,4 +1,4 @@
-# Veran — Full-Stack E-Commerce Platform
+# Veran Store - Full-Stack E-Commerce Platform
 
 Live demo: [veran.me](https://veran.me)
 
